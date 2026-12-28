@@ -1,0 +1,9 @@
+---
+description: TypeScript conventions for Harborlight
+globs: src/**/*.ts, tests/**/*.ts
+alwaysApply: false
+---
+
+- Use named exports, not default exports.
+- Prefer `unknown` over `any` at module boundaries.
+- Keep functions under 40 lines when you can.
