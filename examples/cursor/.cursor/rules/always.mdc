@@ -1,0 +1,8 @@
+---
+description: Rules that apply to every Harborlight session
+alwaysApply: true
+---
+
+- (learned 2026-03-12) The maintainer prefers concise PR summaries.
+- Always run `npm test` before opening a pull request.
+- Never commit secrets or `.env` files.

@@ -1,0 +1,30 @@
+{
+  "name": "memory-bridge",
+  "version": "0.1.0",
+  "description": "Convert durable AI agent memory and behavioral rules across Claude Code, Cursor, Codex, Grok Bot/BOS, and Markdown.",
+  "license": "MIT",
+  "author": "Syed Belal",
+  "type": "module",
+  "bin": {
+    "memory-bridge": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "test": "npm run build && tsc -p tsconfig.test.json && node --test dist-test/tests/*.test.js dist-test/tests/adapters/*.test.js",
+    "demo": "node dist/cli.js convert --from claude-code --to grok-bot --input examples/claude-code --dry-run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  }
+}
