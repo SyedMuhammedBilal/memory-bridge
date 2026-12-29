@@ -12,6 +12,7 @@ export { detectContext, detectPath, pickAdapter } from "./detect.js";
 export { diffDocuments, diffPaths } from "./diff.js";
 export { inspectPath } from "./inspect.js";
 export { lintDocument, lintPath } from "./lint.js";
+export { lintFixPath } from "./lint-fix.js";
 export { loadMemory } from "./load.js";
 export { normalizeDocument, createEntry } from "./normalize.js";
 export { mergeDocuments, syncMemory } from "./sync.js";

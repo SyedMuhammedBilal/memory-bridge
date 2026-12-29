@@ -1,0 +1,40 @@
+name: membridge lint
+description: Lint durable agent memory files (CLAUDE.md, AGENTS.md, Cursor rules, Copilot instructions) with membridge.
+author: Syed Belal
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  path:
+    description: File or directory to lint.
+    required: false
+    default: "."
+  strict:
+    description: Fail the job when lint reports warnings.
+    required: false
+    default: "true"
+  stale-days:
+    description: Optional inclusive stale-age threshold in days.
+    required: false
+    default: ""
+  from:
+    description: Optional adapter name. When omitted, lint reads every strong tool format in the path.
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Lint agent memory
+      shell: bash
+      run: |
+        args=(lint "${{ inputs.path }}" --format github)
+        if [ "${{ inputs.strict }}" = "true" ]; then
+          args+=(--strict)
+        fi
+        if [ -n "${{ inputs.stale-days }}" ]; then
+          args+=(--stale-days "${{ inputs.stale-days }}")
+        fi
+        if [ -n "${{ inputs.from }}" ]; then
+          args+=(--from "${{ inputs.from }}")
+        fi
+        node "${{ github.action_path }}/dist/cli.js" "${args[@]}"

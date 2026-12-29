@@ -11,6 +11,7 @@ describe("CLI subprocess", () => {
     assert.match(result.stdout, /claude-code/);
     assert.match(result.stdout, /grok-bot/);
     assert.match(result.stdout, /cursor/);
+    assert.match(result.stdout, /copilot/);
   });
 
   it("detects example formats", async () => {
@@ -169,8 +170,10 @@ describe("CLI subprocess", () => {
   it("prints help", async () => {
     const result = await runCli(["--help"]);
     assert.equal(result.code, 0);
+    assert.match(result.stdout, /membridge/);
     assert.match(result.stdout, /memory-bridge/);
     assert.match(result.stdout, /convert --from/);
+    assert.match(result.stdout, /copilot/);
     assert.match(result.stdout, /diff --left/);
     assert.match(result.stdout, /sync --source/);
     assert.match(result.stdout, /lint <path>/);
@@ -376,6 +379,68 @@ describe("CLI subprocess", () => {
     assert.match(afterIndex, /memory\/behavior\.md/);
     assert.match(afterBehavior, /named exports/);
     assert.match(afterProfile, /Los_Angeles/);
+  });
+
+  it("emits GitHub workflow commands and rejects unknown --format values", async () => {
+    const dir = await tempDir();
+    await writeTree(dir, {
+      "MEMORY.md": `# Memory
+
+## Behavior
+
+- Always run npm test before opening a pull request.
+- Always run npm test before opening a pull request.
+`,
+    });
+    const github = await runCli([
+      "lint",
+      dir,
+      "--from",
+      "markdown",
+      "--format",
+      "github",
+    ]);
+    assert.equal(github.code, 0);
+    assert.match(github.stdout, /::warning file=MEMORY\.md,title=duplicate::/);
+
+    const invalid = await runCli([
+      "lint",
+      dir,
+      "--from",
+      "markdown",
+      "--format",
+      "xml",
+    ]);
+    assert.equal(invalid.code, 1);
+    assert.match(invalid.stderr, /Unknown --format/);
+
+    const jsonAlias = await runCli([
+      "lint",
+      dir,
+      "--from",
+      "markdown",
+      "--json",
+    ]);
+    assert.equal(jsonAlias.code, 0);
+    const parsed = JSON.parse(jsonAlias.stdout) as { findings: unknown[] };
+    assert.ok(parsed.findings.length > 0);
+
+    const formatJson = await runCli([
+      "lint",
+      dir,
+      "--from",
+      "markdown",
+      "--format",
+      "json",
+    ]);
+    assert.equal(formatJson.code, 0);
+    JSON.parse(formatJson.stdout);
+  });
+
+  it("prints version 0.2.0", async () => {
+    const result = await runCli(["--version"]);
+    assert.equal(result.code, 0);
+    assert.equal(result.stdout.trim(), "0.2.0");
   });
 
   it("creates a missing sync target when --to is provided", async () => {

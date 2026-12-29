@@ -1,38 +1,46 @@
 #!/usr/bin/env node
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { convertMemory } from "./convert.js";
 import { detectPath } from "./detect.js";
 import { diffPaths, formatDiff } from "./diff.js";
 import { formatInspect, inspectPath } from "./inspect.js";
 import { formatDryRun, writeRenderedFiles } from "./io.js";
-import { formatLint, lintPath } from "./lint.js";
+import { formatLint, formatLintGithub, isLintFormat, lintPath, } from "./lint.js";
+import { formatLintFix, lintFixPath } from "./lint-fix.js";
 import { listAdapters } from "./registry.js";
 import { formatSync, isSyncStrategy, syncMemory, targetHasExistingFiles, } from "./sync.js";
-const HELP = `memory-bridge — convert durable AI agent memory across ecosystems
+const VERSION = readPackageVersion();
+const HELP = `membridge — convert durable AI agent memory across ecosystems
+(alias: memory-bridge)
 
 Usage:
-  memory-bridge detect <path>
-  memory-bridge inspect <path> [--from <adapter>] [--json]
-  memory-bridge convert --from <adapter> --to <adapter> --input <path> [--output <path>] [--dry-run] [--force] [--json]
-  memory-bridge diff --left <path> --right <path> [--left-from <adapter>] [--right-from <adapter>] [--json]
-  memory-bridge sync --source <path> --target <path> [--from <adapter>] [--to <adapter>] [--strategy merge|prefer-source|prefer-target] [--dry-run] [--force] [--json]
-  memory-bridge lint <path> [--from <adapter>] [--stale-days <n>] [--strict] [--json]
-  memory-bridge list-adapters
-  memory-bridge --help
-  memory-bridge --version
+  membridge detect <path>
+  membridge inspect <path> [--from <adapter>] [--json]
+  membridge convert --from <adapter> --to <adapter> --input <path> [--output <path>] [--dry-run] [--force] [--json]
+  membridge diff --left <path> --right <path> [--left-from <adapter>] [--right-from <adapter>] [--json]
+  membridge sync --source <path> --target <path> [--from <adapter>] [--to <adapter>] [--strategy merge|prefer-source|prefer-target] [--dry-run] [--force] [--json]
+  membridge lint <path> [--from <adapter>] [--stale-days <n>] [--strict] [--fix] [--dry-run] [--force] [--json] [--format text|json|github]
+  membridge list-adapters
+  membridge --help
+  membridge --version
 
-Adapters: json, claude-code, cursor, codex, grok-bot, markdown
+Adapters: json, claude-code, cursor, copilot, codex, grok-bot, markdown
 
 lint notes:
   Findings include each entry's source file and section.
   If --from is omitted and several tool formats are present (for example CLAUDE.md and AGENTS.md), lint reads all of them.
   --stale-days must be a non-negative integer. An entry is stale when its age is greater than or equal to that value.
   --strict exits 1 when lint reports any warning. Info findings do not change the exit code.
+  --json is an alias for --format json. --format github emits GitHub Actions workflow commands.
+  --fix collapses exact/near duplicates and strips placeholder noise. Preview with --dry-run; writing requires --force.
 `;
 async function main() {
     const parsed = parseArgs(process.argv.slice(2));
     if (parsed.flags.help || parsed.command === "help" || parsed.command === undefined) {
         if (parsed.flags.version) {
-            process.stdout.write("0.1.1\n");
+            process.stdout.write(`${VERSION}\n`);
             return;
         }
         process.stdout.write(HELP);
@@ -42,7 +50,7 @@ async function main() {
         return;
     }
     if (parsed.flags.version || parsed.command === "version") {
-        process.stdout.write("0.1.1\n");
+        process.stdout.write(`${VERSION}\n`);
         return;
     }
     switch (parsed.command) {
@@ -68,7 +76,7 @@ async function main() {
             runListAdapters(parsed);
             return;
         default:
-            throw new Error(`Unknown command "${parsed.command}". Run memory-bridge --help.`);
+            throw new Error(`Unknown command "${parsed.command}". Run membridge --help.`);
     }
 }
 async function runDetect(parsed) {
@@ -226,19 +234,60 @@ async function runLint(parsed) {
     if (!target)
         throw new Error("lint requires a <path>.");
     const staleDays = parseStaleDays(parsed);
-    const result = await lintPath(target, {
-        from: stringFlag(parsed, "from"),
-        staleDays,
-    });
-    if (parsed.flags.json) {
-        process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+    const format = resolveLintFormat(parsed);
+    const from = stringFlag(parsed, "from");
+    if (parsed.flags.fix) {
+        const result = await lintFixPath(target, {
+            from,
+            staleDays,
+            dryRun: Boolean(parsed.flags["dry-run"]),
+            force: Boolean(parsed.flags.force),
+        });
+        writeLintOutput(format, result, () => formatLintFix(result));
+        if (parsed.flags.strict && result.remaining.some((finding) => finding.severity === "warn")) {
+            process.exitCode = 1;
+        }
+        return;
     }
-    else {
-        process.stdout.write(formatLint(result));
-    }
+    const result = await lintPath(target, { from, staleDays });
+    writeLintOutput(format, result, () => formatLint(result));
     if (parsed.flags.strict && result.counts.warn > 0) {
         process.exitCode = 1;
     }
+}
+function writeLintOutput(format, result, text) {
+    if (format === "json") {
+        process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+        return;
+    }
+    if (format === "github") {
+        process.stdout.write(formatLintGithub({
+            adapter: "",
+            adapters: [],
+            path: "",
+            files: [],
+            total: 0,
+            findings: result.findings,
+            counts: { warn: 0, info: 0 },
+        }));
+        return;
+    }
+    process.stdout.write(text());
+}
+function resolveLintFormat(parsed) {
+    const raw = stringFlag(parsed, "format");
+    if (raw !== undefined) {
+        if (!isLintFormat(raw)) {
+            throw new Error(`Unknown --format "${raw}". Use text, json, or github.`);
+        }
+        return raw;
+    }
+    if (parsed.flags.format === true) {
+        throw new Error("--format requires a value: text, json, or github.");
+    }
+    if (parsed.flags.json)
+        return "json";
+    return "text";
 }
 function runListAdapters(parsed) {
     const adapters = listAdapters().map((adapter) => ({
@@ -317,6 +366,7 @@ function takesValue(flag) {
         "target",
         "strategy",
         "stale-days",
+        "format",
     ].includes(flag);
 }
 function isFlagValue(flag, next) {
@@ -340,9 +390,21 @@ function parseStaleDays(parsed) {
     }
     return Number(value);
 }
+function readPackageVersion() {
+    try {
+        const pkgPath = join(dirname(fileURLToPath(import.meta.url)), "..", "package.json");
+        const parsed = JSON.parse(readFileSync(pkgPath, "utf8"));
+        if (parsed.version)
+            return parsed.version;
+    }
+    catch {
+        // Fall through to the release version when package.json cannot be read.
+    }
+    return "0.2.0";
+}
 main().catch((error) => {
     const message = error instanceof Error ? error.message : String(error);
-    process.stderr.write(`memory-bridge: ${message}\n`);
+    process.stderr.write(`membridge: ${message}\n`);
     process.exitCode = 1;
 });
 //# sourceMappingURL=cli.js.map

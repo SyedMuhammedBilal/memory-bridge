@@ -145,7 +145,7 @@ export function formatLint(result) {
     }
     return `${lines.join("\n")}\n`;
 }
-async function loadLintMemory(inputPath, from) {
+export async function loadLintMemory(inputPath, from) {
     if (from) {
         const loaded = await loadMemory(inputPath, from);
         return {
@@ -457,6 +457,17 @@ function stripPolarity(content) {
         .replace(/\s+/g, " ")
         .trim();
 }
+export function isPlaceholderNoise(content) {
+    const trimmed = content.trim();
+    if (trimmed === "")
+        return true;
+    return VAGUE_EXACT.test(trimmed) || /^\(none\)$/i.test(trimmed);
+}
+export function entriesContradict(left, right) {
+    if (!sameContradictionScope(left, right))
+        return false;
+    return contradictionReason(left.content, right.content) !== undefined;
+}
 function isVague(content) {
     if (VAGUE_EXACT.test(content))
         return true;
@@ -519,5 +530,38 @@ function formatFindingLocation(finding) {
         return "";
     const labels = sources.map((source) => source.section ? `${source.path} # ${source.section}` : source.path);
     return ` [${labels.join("; ")}]`;
+}
+export function isLintFormat(value) {
+    return value === "text" || value === "json" || value === "github";
+}
+export function formatLintGithub(result) {
+    if (result.findings.length === 0) {
+        return "";
+    }
+    const lines = [];
+    for (const finding of result.findings) {
+        const command = finding.severity === "warn" ? "warning" : "notice";
+        const file = finding.source?.path ?? finding.sources?.[0]?.path;
+        const title = escapeGithubProperty(finding.code);
+        const message = escapeGithubData(finding.message);
+        if (file) {
+            lines.push(`::${command} file=${escapeGithubProperty(file)},title=${title}::${message}`);
+        }
+        else {
+            lines.push(`::${command} title=${title}::${message}`);
+        }
+    }
+    return `${lines.join("\n")}\n`;
+}
+export function escapeGithubData(value) {
+    return value
+        .replace(/%/g, "%25")
+        .replace(/\r/g, "%0D")
+        .replace(/\n/g, "%0A");
+}
+export function escapeGithubProperty(value) {
+    return escapeGithubData(value)
+        .replace(/:/g, "%3A")
+        .replace(/,/g, "%2C");
 }
 //# sourceMappingURL=lint.js.map

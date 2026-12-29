@@ -60,6 +60,7 @@ const GENERATED_LINES = [
     /^grok bot \/ bos memory converted by memory-bridge\.?$/i,
     /^portable markdown memory converted by memory-bridge\.?$/i,
     /^cursor rules converted by memory-bridge\.?$/i,
+    /^repository instructions converted by memory-bridge\.?$/i,
     /^no converted entries in this rule\.?$/i,
     /^no world, workstream, or note memories\.?$/i,
     /^follow existing project conventions\.?$/i,

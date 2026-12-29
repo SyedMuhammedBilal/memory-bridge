@@ -1,7 +1,7 @@
 {
-  "name": "memory-bridge",
-  "version": "0.1.1",
-  "description": "Convert durable AI agent memory and behavioral rules across Claude Code, Cursor, Codex, Grok Bot/BOS, and Markdown.",
+  "name": "membridge",
+  "version": "0.2.0",
+  "description": "Convert durable AI agent memory and behavioral rules across Claude Code, Cursor, Codex, GitHub Copilot, Grok Bot/BOS, and Markdown.",
   "license": "MIT",
   "author": "Syed Belal",
   "repository": {
@@ -19,18 +19,23 @@
     "claude-code",
     "cursor",
     "codex",
+    "copilot",
+    "github-copilot",
     "grok-bot",
     "bos",
-    "markdown"
+    "markdown",
+    "membridge"
   ],
   "type": "module",
   "bin": {
+    "membridge": "./dist/cli.js",
     "memory-bridge": "./dist/cli.js"
   },
   "files": [
     "dist",
     "assets",
     "scripts/build.mjs",
+    "action.yml",
     "SKILL.md",
     "README.md",
     "LICENSE"
