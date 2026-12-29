@@ -9,8 +9,12 @@ export type {
 export { collectInput } from "./collect.js";
 export { convertMemory } from "./convert.js";
 export { detectContext, detectPath, pickAdapter } from "./detect.js";
+export { diffDocuments, diffPaths } from "./diff.js";
 export { inspectPath } from "./inspect.js";
+export { lintDocument, lintPath } from "./lint.js";
+export { loadMemory } from "./load.js";
 export { normalizeDocument, createEntry } from "./normalize.js";
+export { mergeDocuments, syncMemory } from "./sync.js";
 export { getAdapter, listAdapters, registerAdapter } from "./registry.js";
 export {
   SCHEMA_VERSION,

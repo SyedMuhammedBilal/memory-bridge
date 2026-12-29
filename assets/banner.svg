@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+  <title id="title">memory-bridge</title>
+  <desc id="desc">A geometric bridge connecting Claude Code, Cursor, Codex, Grok Bot, and Markdown memory.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="55%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="cable" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="deck" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="320" rx="28" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="1197" height="317" rx="26.5" fill="none" stroke="#334155" stroke-width="3"/>
+
+  <g opacity="0.18" stroke="#94a3b8" stroke-width="1">
+    <path d="M0 64 H1200 M0 128 H1200 M0 192 H1200 M0 256 H1200"/>
+    <path d="M80 0 V320 M200 0 V320 M320 0 V320 M440 0 V320 M560 0 V320 M680 0 V320 M800 0 V320 M920 0 V320 M1040 0 V320"/>
+  </g>
+
+  <text x="64" y="78" fill="#f8fafc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="42" font-weight="700">memory-bridge</text>
+  <text x="64" y="112" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="18">Move durable agent memory across tools without losing dates or provenance.</text>
+
+  <g filter="url(#glow)">
+    <path d="M120 236 C 280 118, 920 118, 1080 236" fill="none" stroke="url(#cable)" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <path d="M96 248 H1104" stroke="url(#deck)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M168 248 V176" stroke="#64748b" stroke-width="6" stroke-linecap="round"/>
+  <path d="M1032 248 V176" stroke="#64748b" stroke-width="6" stroke-linecap="round"/>
+  <path d="M168 176 C 360 132, 840 132, 1032 176" fill="none" stroke="#475569" stroke-width="3"/>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">
+    <g>
+      <circle cx="220" cy="214" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+      <circle cx="220" cy="214" r="5" fill="#38bdf8"/>
+      <rect x="156" y="262" width="128" height="28" rx="8" fill="#0f172a" stroke="#334155"/>
+      <text x="220" y="281" fill="#e2e8f0">Claude Code</text>
+    </g>
+    <g>
+      <circle cx="400" cy="168" r="16" fill="#0f172a" stroke="#818cf8" stroke-width="3"/>
+      <circle cx="400" cy="168" r="5" fill="#818cf8"/>
+      <rect x="352" y="262" width="96" height="28" rx="8" fill="#0f172a" stroke="#334155"/>
+      <text x="400" y="281" fill="#e2e8f0">Cursor</text>
+    </g>
+    <g>
+      <circle cx="600" cy="150" r="18" fill="#0f172a" stroke="#f8fafc" stroke-width="3"/>
+      <circle cx="600" cy="150" r="6" fill="#f8fafc"/>
+      <rect x="552" y="262" width="96" height="28" rx="8" fill="#0f172a" stroke="#334155"/>
+      <text x="600" y="281" fill="#e2e8f0">Codex</text>
+    </g>
+    <g>
+      <circle cx="800" cy="168" r="16" fill="#0f172a" stroke="#34d399" stroke-width="3"/>
+      <circle cx="800" cy="168" r="5" fill="#34d399"/>
+      <rect x="744" y="262" width="112" height="28" rx="8" fill="#0f172a" stroke="#334155"/>
+      <text x="800" y="281" fill="#e2e8f0">Grok Bot</text>
+    </g>
+    <g>
+      <circle cx="980" cy="214" r="16" fill="#0f172a" stroke="#fbbf24" stroke-width="3"/>
+      <circle cx="980" cy="214" r="5" fill="#fbbf24"/>
+      <rect x="924" y="262" width="112" height="28" rx="8" fill="#0f172a" stroke="#334155"/>
+      <text x="980" y="281" fill="#e2e8f0">Markdown</text>
+    </g>
+  </g>
+</svg>

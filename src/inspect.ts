@@ -1,7 +1,5 @@
-import { collectInput } from "./collect.js";
-import { detectContext, pickAdapter } from "./detect.js";
-import { countByCategory, normalizeDocument } from "./normalize.js";
-import { getAdapter } from "./registry.js";
+import { loadMemory } from "./load.js";
+import { countByCategory } from "./normalize.js";
 import type { MemoryDocument } from "./schema.js";
 
 export interface InspectResult {
@@ -19,20 +17,16 @@ export async function inspectPath(
   inputPath: string,
   from?: string,
 ): Promise<InspectResult> {
-  const context = await collectInput(inputPath);
-  const adapterName = from ?? pickAdapter(detectContext(context)).adapter;
-  const adapter = getAdapter(adapterName);
-  const parsed = adapter.parse(context);
-  const normalized = normalizeDocument(parsed);
-  const entries = normalized.document.entries;
+  const loaded = await loadMemory(inputPath, from);
+  const entries = loaded.normalized.document.entries;
   return {
-    adapter: adapter.name,
+    adapter: loaded.adapter,
     path: inputPath,
-    files: adapter.detect(context)?.files ?? context.files.map((file) => file.relativePath),
-    document: normalized.document,
+    files: loaded.files,
+    document: loaded.normalized.document,
     counts: countByCategory(entries),
     dated: entries.filter((entry) => entry.learnedAt).length,
-    duplicates: normalized.duplicates.reduce(
+    duplicates: loaded.normalized.duplicates.reduce(
       (sum, group) => sum + Math.max(0, group.ids.length - 1),
       0,
     ),

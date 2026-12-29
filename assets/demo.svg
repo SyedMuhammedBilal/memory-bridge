@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="660" viewBox="0 0 980 660" role="img" aria-labelledby="title desc">
+  <title id="title">memory-bridge CLI demo</title>
+  <desc id="desc">A macOS-style terminal showing detect, lint, diff, and convert output from memory-bridge.</desc>
+  <rect width="980" height="660" rx="18" fill="#0b1220"/>
+  <rect x="18" y="18" width="944" height="624" rx="14" fill="#111827" stroke="#334155"/>
+  <rect x="18" y="18" width="944" height="46" rx="14" fill="#1f2937"/>
+  <rect x="18" y="50" width="944" height="14" fill="#1f2937"/>
+  <circle cx="44" cy="41" r="7" fill="#f87171"/>
+  <circle cx="66" cy="41" r="7" fill="#fbbf24"/>
+  <circle cx="88" cy="41" r="7" fill="#34d399"/>
+  <text x="490" y="46" text-anchor="middle" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13">memory-bridge — zsh</text>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">
+    <text x="40" y="92" fill="#34d399">$</text>
+    <text x="58" y="92" fill="#e5e7eb">node dist/cli.js detect examples/claude-code</text>
+    <text x="40" y="114" fill="#93c5fd">Detected formats in examples/claude-code:</text>
+    <text x="40" y="134" fill="#d1d5db">- claude-code (95%): Found CLAUDE.md instructions.</text>
+    <text x="40" y="154" fill="#9ca3af">    files: .claude/rules/testing.md, CLAUDE.md, MEMORY.md, memory/feedback_testing.md, …</text>
+    <text x="40" y="174" fill="#d1d5db">- markdown (70%): Found portable MEMORY.md or markdown memory files.</text>
+
+    <text x="40" y="210" fill="#34d399">$</text>
+    <text x="58" y="210" fill="#e5e7eb">node dist/cli.js lint examples/grok-bot --from grok-bot</text>
+    <text x="40" y="232" fill="#93c5fd">Lint examples/grok-bot (grok-bot)</text>
+    <text x="40" y="252" fill="#d1d5db">Entries: 9</text>
+    <text x="40" y="272" fill="#d1d5db">Findings: 4 (0 warn, 4 info)</text>
+    <text x="40" y="292" fill="#fbbf24">[info] undated: Undated entry worth reviewing: The team works in America/Los_Angeles.</text>
+
+    <text x="40" y="328" fill="#34d399">$</text>
+    <text x="58" y="328" fill="#e5e7eb">node dist/cli.js diff --left examples/grok-bot --right examples/markdown \</text>
+    <text x="58" y="348" fill="#e5e7eb">  --left-from grok-bot --right-from markdown</text>
+    <text x="40" y="370" fill="#93c5fd">Diff examples/grok-bot (grok-bot, 9 entries) → examples/markdown (markdown, 7 entries)</text>
+    <text x="40" y="390" fill="#d1d5db">Only in left: 3    Only in right: 1    Shared: 6    Changed: 0</text>
+    <text x="40" y="410" fill="#9ca3af">  - behavior: Never commit secrets or `.env` files.</text>
+
+    <text x="40" y="446" fill="#34d399">$</text>
+    <text x="58" y="446" fill="#e5e7eb">node dist/cli.js convert --from grok-bot --to codex --input examples/grok-bot --dry-run</text>
+    <text x="40" y="468" fill="#93c5fd">Convert grok-bot → codex (9 entries)</text>
+    <text x="40" y="488" fill="#d1d5db">===== AGENTS.md =====</text>
+    <text x="40" y="508" fill="#d1d5db">## Profile</text>
+    <text x="40" y="528" fill="#d1d5db">- (learned 2026-03-12) The maintainer is a staff engineer who prefers concise PR summaries.</text>
+    <text x="40" y="548" fill="#d1d5db">## Behavior</text>
+    <text x="40" y="568" fill="#d1d5db">- (learned 2026-04-02) Always run `npm test` before opening a pull request.</text>
+    <text x="40" y="588" fill="#d1d5db">### Person: Priya Shah</text>
+    <text x="40" y="608" fill="#d1d5db">- (learned 2026-06-01) Priya Shah owns the billing ledger and reviews invoice PRs.</text>
+    <text x="40" y="628" fill="#6b7280">dates, categories, and entities stay intact</text>
+  </g>
+</svg>
