@@ -1,6 +1,6 @@
-import { formatLearnedPrefix } from "../markdown.js";
 import { parseMarkdownFile, documentFromEntries } from "../parse-helpers.js";
 import { basenamePosix, normalizeRelative } from "../paths.js";
+import { formatEntryLine } from "../render.js";
 const FILE_PATTERNS = [
     "memory.md",
     "MEMORY.md",
@@ -87,7 +87,7 @@ export const grokBotAdapter = {
                 if (!entityLabel && currentEntity !== "") {
                     currentEntity = "";
                 }
-                lines.push(`- ${formatLearnedPrefix(entry.learnedAt)}${entry.content}`.trimEnd());
+                lines.push(formatEntryLine(entry));
             }
             lines.push("");
         }

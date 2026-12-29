@@ -8,6 +8,12 @@ import {
   splitMarkdownBlocks,
 } from "./markdown.js";
 import { createEntry } from "./normalize.js";
+import {
+  extractEntityPrefix,
+  isGeneratedPlaceholder,
+  parseSourceComment,
+  stripHtmlComments,
+} from "./provenance.js";
 import type { MemoryCategory, MemoryEntry, MemorySource } from "./schema.js";
 import { splitFrontmatter, yamlString } from "./yaml.js";
 
@@ -28,22 +34,16 @@ export function parseMarkdownFile(options: {
   const entries: MemoryEntry[] = [];
 
   if (blocks.length === 0 && body.trim() !== "") {
-    const source: MemorySource = {
+    const parsed = materializeItem({
+      raw: body.trim(),
+      learnedAt,
       adapter: options.adapter,
       path: options.file.relativePath,
-    };
-    if (options.sourceSection ?? description) {
-      source.section = options.sourceSection ?? description;
-    }
-    entries.push(
-      createEntry({
-        category: options.fallbackCategory,
-        content: body.trim(),
-        learnedAt,
-        source,
-        tags: options.extraTags,
-      }),
-    );
+      section: options.sourceSection ?? description,
+      category: options.fallbackCategory,
+      extraTags: options.extraTags,
+    });
+    if (parsed) entries.push(parsed);
     return entries;
   }
 
@@ -53,25 +53,52 @@ export function parseMarkdownFile(options: {
     const section = options.sourceSection ?? blockSection(block) ?? description;
     const items = itemsFromBlock(block);
     for (const item of items) {
-      const source: MemorySource = {
+      const parsed = materializeItem({
+        raw: item.content,
+        learnedAt: item.learnedAt ?? learnedAt,
         adapter: options.adapter,
         path: options.file.relativePath,
-      };
-      if (section) source.section = section;
-      entries.push(
-        createEntry({
-          category,
-          content: item.content,
-          learnedAt: item.learnedAt ?? learnedAt,
-          source,
-          tags: options.extraTags,
-          entity: block.entity,
-        }),
-      );
+        section,
+        category,
+        extraTags: options.extraTags,
+        entity: block.entity,
+      });
+      if (parsed) entries.push(parsed);
     }
   }
 
   return entries;
+}
+
+function materializeItem(options: {
+  raw: string;
+  learnedAt?: string;
+  adapter: string;
+  path: string;
+  section?: string;
+  category: MemoryCategory;
+  extraTags?: string[];
+  entity?: MemoryEntry["entity"];
+}): MemoryEntry | undefined {
+  const restored = parseSourceComment(options.raw);
+  const stripped = stripHtmlComments(options.raw);
+  if (stripped === "" || isGeneratedPlaceholder(stripped)) return undefined;
+
+  const extracted = extractEntityPrefix(stripped);
+  const source: MemorySource = restored ?? {
+    adapter: options.adapter,
+    path: options.path,
+  };
+  if (!restored && options.section) source.section = options.section;
+
+  return createEntry({
+    category: options.category,
+    content: extracted.content,
+    learnedAt: options.learnedAt,
+    source,
+    tags: options.extraTags,
+    entity: extracted.entity ?? options.entity,
+  });
 }
 
 function isPreamble(block: { headingPath: string[]; lines: string[] }): boolean {

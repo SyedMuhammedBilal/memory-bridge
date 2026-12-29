@@ -58,13 +58,61 @@ describe("cursor adapter", () => {
     );
     const rendered = cursorAdapter.render(document);
     const paths = rendered.files.map((item) => item.relativePath);
-    assert.ok(paths.includes(".cursor/rules/memory-bridge.mdc"));
-    assert.ok(paths.includes(".cursorrules"));
+    assert.equal(paths.includes(".cursorrules"), false);
     const scoped = rendered.files.find((item) =>
       item.relativePath.endsWith(".mdc") && item.content.includes("src/**/*.ts"),
     );
     assert.ok(scoped);
     assert.match(scoped?.content ?? "", /alwaysApply: false/);
     assert.match(scoped?.content ?? "", /globs: src\/\*\*\/\*\.ts, tests\/\*\*\/\*\.ts/);
+  });
+
+  it("reads modified dates, entity prefixes, and original provenance", () => {
+    const document = cursorAdapter.parse(
+      context([
+        file(
+          ".cursor/rules/world.mdc",
+          `---
+description: World facts
+alwaysApply: true
+modified: 2026-04-02T00:00:00.000Z
+---
+
+- [Person: Priya Shah] Priya Shah owns the billing ledger. <!-- mb-source {"adapter":"grok-bot","path":"memory.md","section":"Person: Priya Shah"} -->
+`,
+        ),
+      ]),
+    );
+    const entry = document.entries[0];
+    assert.equal(entry?.learnedAt, "2026-04-02");
+    assert.equal(entry?.entity?.kind, "Person");
+    assert.equal(entry?.entity?.name, "Priya Shah");
+    assert.equal(entry?.content, "Priya Shah owns the billing ledger.");
+    assert.equal(entry?.source?.adapter, "grok-bot");
+    assert.equal(entry?.source?.path, "memory.md");
+    assert.equal(entry?.source?.section, "Person: Priya Shah");
+  });
+
+  it("does not classify generated always-apply rules as profile", () => {
+    const rendered = cursorAdapter.render({
+      schemaVersion: "1.0",
+      entries: [
+        {
+          id: "mb_behavior",
+          category: "behavior",
+          content: "Always run npm test before opening a pull request.",
+        },
+      ],
+    });
+    const parsed = cursorAdapter.parse(
+      context(
+        rendered.files.map((item) => file(item.relativePath, item.content)),
+      ),
+    );
+    assert.equal(parsed.entries[0]?.category, "behavior");
+    assert.equal(
+      parsed.entries.some((entry) => entry.category === "profile"),
+      false,
+    );
   });
 });

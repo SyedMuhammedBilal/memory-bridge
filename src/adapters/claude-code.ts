@@ -1,5 +1,4 @@
 import type { CollectedFile, MemoryAdapter } from "../adapter.js";
-import { formatLearnedPrefix } from "../markdown.js";
 import { createEntry } from "../normalize.js";
 import { parseMarkdownFile, documentFromEntries } from "../parse-helpers.js";
 import {
@@ -8,6 +7,7 @@ import {
   normalizeRelative,
   slugify,
 } from "../paths.js";
+import { formatEntryLine } from "../render.js";
 import type { MemoryCategory, MemoryEntry } from "../schema.js";
 import { splitFrontmatter, yamlStringList } from "../yaml.js";
 
@@ -66,9 +66,10 @@ export const claudeCodeAdapter: MemoryAdapter = {
     if (files.length === 0) {
       throw new Error("No Claude Code memory files found.");
     }
+    const hasTopicFiles = files.some((file) => isTopicMemoryFile(file.relativePath));
     const entries: MemoryEntry[] = [];
     for (const file of files) {
-      entries.push(...parseClaudeFile(file));
+      entries.push(...parseClaudeFile(file, hasTopicFiles));
     }
     return documentFromEntries(entries);
   },
@@ -128,6 +129,16 @@ function isMemoryPath(relativePath: string): boolean {
   return false;
 }
 
+function isTopicMemoryFile(relativePath: string): boolean {
+  const relative = normalizeRelative(relativePath).toLowerCase();
+  const base = basenamePosix(relative);
+  if (base === "memory.md") return false;
+  return (
+    (relative.includes("/memory/") || relative.startsWith("memory/")) &&
+    relative.endsWith(".md")
+  );
+}
+
 function looksLikeClaudeMemory(files: CollectedFile[]): boolean {
   return files.some((file) => {
     const { data, body } = splitFrontmatter(file.content);
@@ -136,7 +147,10 @@ function looksLikeClaudeMemory(files: CollectedFile[]): boolean {
   });
 }
 
-function parseClaudeFile(file: CollectedFile): MemoryEntry[] {
+function parseClaudeFile(
+  file: CollectedFile,
+  hasTopicFiles: boolean,
+): MemoryEntry[] {
   const relative = normalizeRelative(file.relativePath);
   const base = basenamePosix(relative).toLowerCase();
   const { data } = splitFrontmatter(file.content);
@@ -162,6 +176,7 @@ function parseClaudeFile(file: CollectedFile): MemoryEntry[] {
   }
 
   if (base === "memory.md") {
+    if (hasTopicFiles) return [];
     return parseMemoryIndex(file);
   }
 
@@ -180,20 +195,22 @@ function parseMemoryIndex(file: CollectedFile): MemoryEntry[] {
     adapter: "claude-code",
     fallbackCategory: "note",
   });
-  return entries.map((entry) => {
+  return entries.flatMap((entry) => {
     const link = entry.content.match(/^\[([^\]]+)\]\(([^)]+)\)\s*(?:[—:-]\s*)?(.*)$/);
-    if (!link) return entry;
+    if (!link) return [entry];
     const title = link[1]?.trim() ?? "";
     const rest = (link[3] ?? "").trim();
     const content = rest === "" ? title : `${title}: ${rest}`;
-    return createEntry({
-      category: entry.category,
-      content,
-      learnedAt: entry.learnedAt,
-      source: entry.source,
-      tags: [...(entry.tags ?? []), `topic:${link[2]}`],
-      entity: entry.entity,
-    });
+    return [
+      createEntry({
+        category: entry.category,
+        content,
+        learnedAt: entry.learnedAt,
+        source: entry.source,
+        tags: [...(entry.tags ?? []), `topic:${link[2]}`],
+        entity: entry.entity,
+      }),
+    ];
   });
 }
 
@@ -216,7 +233,7 @@ function renderClaudeMd(profile: MemoryEntry[], behavior: MemoryEntry[]): string
   if (profile.length > 0) {
     lines.push("## Profile", "");
     for (const entry of profile) {
-      lines.push(`- ${formatLearnedPrefix(entry.learnedAt)}${entry.content}`);
+      lines.push(formatEntryLine(entry, { entityPrefix: true }));
     }
     lines.push("");
   }
@@ -225,7 +242,7 @@ function renderClaudeMd(profile: MemoryEntry[], behavior: MemoryEntry[]): string
     lines.push("- Follow existing project conventions.", "");
   } else {
     for (const entry of behavior) {
-      lines.push(`- ${formatLearnedPrefix(entry.learnedAt)}${entry.content}`);
+      lines.push(formatEntryLine(entry, { entityPrefix: true }));
     }
     lines.push("");
   }
@@ -248,9 +265,7 @@ function renderMemoryIndex(memories: MemoryEntry[]): string {
     const label = entry.entity
       ? `${entry.entity.kind} ${entry.entity.name}`
       : entry.category;
-    lines.push(
-      `- [${label}](memory/${file}) — ${formatLearnedPrefix(entry.learnedAt)}${entry.content}`,
-    );
+    lines.push(`- [${label}](memory/${file})`);
   }
   lines.push("");
   return lines.join("\n");
@@ -265,14 +280,14 @@ function renderTopicFile(entry: MemoryEntry): string {
   if (entry.learnedAt) {
     lines.push(`modified: ${entry.learnedAt}T00:00:00.000Z`);
   }
-  lines.push("---", "", `# ${entry.entity ? `${entry.entity.kind}: ${entry.entity.name}` : titleCase(entry.category)}`, "");
-  lines.push(`${formatLearnedPrefix(entry.learnedAt)}${entry.content}`, "");
-  if (entry.source) {
-    lines.push(
-      `<!-- source: ${entry.source.adapter} ${entry.source.path}${entry.source.section ? ` # ${entry.source.section}` : ""} -->`,
-      "",
-    );
-  }
+  lines.push(
+    "---",
+    "",
+    `# ${entry.entity ? `${entry.entity.kind}: ${entry.entity.name}` : titleCase(entry.category)}`,
+    "",
+    `${formatEntryLine(entry).replace(/^- /, "")}`,
+    "",
+  );
   return lines.join("\n");
 }
 

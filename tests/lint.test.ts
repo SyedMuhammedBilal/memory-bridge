@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import path from "node:path";
 import { describe, it } from "node:test";
-import { lintDocument } from "../src/lint.js";
+import { lintDocument, lintPath } from "../src/lint.js";
 import { createEntry } from "../src/normalize.js";
 import { SCHEMA_VERSION } from "../src/schema.js";
+import { repoRoot } from "./helpers.js";
 
 const NOW = new Date("2026-12-29T00:00:00Z");
 
@@ -100,5 +102,157 @@ describe("lint", () => {
     );
     assert.ok(findings.some((finding) => finding.code === "vague"));
     assert.ok(findings.some((finding) => finding.code === "undated"));
+  });
+
+  it("does not flag unrelated preferences as contradictions", () => {
+    const findings = lintDocument(
+      {
+        schemaVersion: SCHEMA_VERSION,
+        entries: [
+          createEntry({
+            category: "behavior",
+            content: "Prefer TypeScript for backend",
+          }),
+          createEntry({
+            category: "behavior",
+            content: "Prefer Tailwind for styling",
+          }),
+        ],
+      },
+      { now: NOW },
+    );
+    assert.equal(
+      findings.some((finding) => finding.code === "contradiction"),
+      false,
+    );
+  });
+
+  it("flags prefer-over comparisons and shared-subject preferences", () => {
+    const findings = lintDocument(
+      {
+        schemaVersion: SCHEMA_VERSION,
+        entries: [
+          createEntry({
+            category: "behavior",
+            content: "Prefer TypeScript over JavaScript",
+          }),
+          createEntry({
+            category: "behavior",
+            content: "Prefer JavaScript over TypeScript",
+          }),
+        ],
+      },
+      { now: NOW },
+    );
+    assert.ok(findings.some((finding) => finding.code === "contradiction"));
+  });
+
+  it("flags contradictions across categories", () => {
+    const findings = lintDocument(
+      {
+        schemaVersion: SCHEMA_VERSION,
+        entries: [
+          createEntry({
+            category: "profile",
+            content: "Always use pnpm.",
+            source: { adapter: "codex", path: "AGENTS.md", section: "Profile" },
+          }),
+          createEntry({
+            category: "behavior",
+            content: "Never use pnpm.",
+            source: { adapter: "claude-code", path: "CLAUDE.md", section: "Behavior" },
+          }),
+        ],
+      },
+      { now: NOW },
+    );
+    const contradiction = findings.find(
+      (finding) => finding.code === "contradiction",
+    );
+    assert.ok(contradiction);
+    assert.equal(contradiction?.sources?.length, 2);
+  });
+
+  it("flags masked negations that share a positive phrase", () => {
+    const findings = lintDocument(
+      {
+        schemaVersion: SCHEMA_VERSION,
+        entries: [
+          createEntry({
+            category: "behavior",
+            content: "Never use pnpm in legacy scripts; use npm there",
+          }),
+          createEntry({
+            category: "behavior",
+            content: "Always use pnpm",
+          }),
+        ],
+      },
+      { now: NOW },
+    );
+    assert.ok(
+      findings.some(
+        (finding) =>
+          finding.code === "contradiction" &&
+          finding.message.includes("negation"),
+      ),
+    );
+  });
+
+  it("treats the stale-days boundary as inclusive", () => {
+    const findings = lintDocument(
+      {
+        schemaVersion: SCHEMA_VERSION,
+        entries: [
+          createEntry({
+            category: "note",
+            content: "Priya Shah owns the billing ledger.",
+            learnedAt: "2026-09-30",
+          }),
+        ],
+      },
+      { now: NOW, staleDays: 90 },
+    );
+    assert.ok(findings.some((finding) => finding.code === "stale-age"));
+  });
+
+  it("reports no contradiction warnings on the Cursor example", async () => {
+    const result = await lintPath(path.join(repoRoot, "examples/cursor"), {
+      from: "cursor",
+      now: NOW,
+    });
+    assert.equal(
+      result.findings.filter((finding) => finding.code === "contradiction")
+        .length,
+      0,
+    );
+  });
+
+  it("lints every detected tool format when --from is omitted", async () => {
+    const { tempDir, writeTree } = await import("./helpers.js");
+    const dir = await tempDir();
+    await writeTree(dir, {
+      "CLAUDE.md": `# CLAUDE.md
+
+## Behavior
+- Always use pnpm for installs.
+`,
+      "AGENTS.md": `# AGENTS.md
+
+## Behavior
+- Never use pnpm for installs.
+`,
+    });
+    const result = await lintPath(dir, { now: NOW });
+    assert.ok(result.adapters.includes("claude-code"));
+    assert.ok(result.adapters.includes("codex"));
+    assert.ok(
+      result.findings.some((finding) => finding.code === "contradiction"),
+    );
+    assert.ok(
+      result.findings.some((finding) =>
+        finding.sources?.some((source) => source.path === "CLAUDE.md"),
+      ),
+    );
   });
 });

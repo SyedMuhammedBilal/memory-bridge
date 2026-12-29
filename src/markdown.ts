@@ -206,6 +206,10 @@ export function itemsFromBlock(block: MarkdownBlock): ParsedMarkdownItem[] {
       flushParagraph();
       continue;
     }
+    if (/^\s*<!--[\s\S]*-->\s*$/.test(line)) {
+      flushParagraph();
+      continue;
+    }
     if (isBullet(line)) {
       flushParagraph();
       const extracted = extractLearnedDate(line);

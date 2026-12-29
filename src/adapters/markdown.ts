@@ -1,7 +1,7 @@
 import type { CollectedFile, MemoryAdapter } from "../adapter.js";
-import { formatLearnedPrefix } from "../markdown.js";
 import { parseMarkdownFile, documentFromEntries } from "../parse-helpers.js";
 import { basenamePosix, normalizeRelative } from "../paths.js";
+import { formatEntryLine } from "../render.js";
 import type { MemoryCategory, MemoryEntry } from "../schema.js";
 
 const FILE_PATTERNS = [
@@ -54,13 +54,18 @@ export const markdownAdapter: MemoryAdapter = {
     if (chosen.length === 0) {
       throw new Error("No markdown memory files found.");
     }
+    const topicFiles = chosen.filter((file) => isTopicMemoryFile(file.relativePath));
+    const parseFiles =
+      topicFiles.length > 0
+        ? chosen.filter((file) => isTopicMemoryFile(file.relativePath))
+        : chosen;
     const entries: MemoryEntry[] = [];
-    for (const file of chosen) {
+    for (const file of parseFiles) {
       entries.push(
         ...parseMarkdownFile({
           file,
           adapter: "markdown",
-          fallbackCategory: "note",
+          fallbackCategory: categoryFromTopicName(file.relativePath),
         }),
       );
     }
@@ -71,7 +76,7 @@ export const markdownAdapter: MemoryAdapter = {
     const files = [
       {
         relativePath: "MEMORY.md",
-        content: renderMemory(document.entries),
+        content: renderMemoryIndex(document.entries),
       },
     ];
 
@@ -106,38 +111,48 @@ function isMarkdownMemoryFile(file: CollectedFile): boolean {
   return false;
 }
 
-function renderMemory(entries: MemoryEntry[]): string {
+function isTopicMemoryFile(relativePath: string): boolean {
+  const relative = normalizeRelative(relativePath).toLowerCase();
+  const base = basenamePosix(relative);
+  if (base === "memory.md") return false;
+  return (
+    relative.startsWith("memory/") ||
+    relative.startsWith("memories/") ||
+    relative.includes("/memory/") ||
+    relative.includes("/memories/")
+  );
+}
+
+function categoryFromTopicName(relativePath: string): MemoryCategory {
+  const base = basenamePosix(relativePath).toLowerCase().replace(/\.md$/, "");
+  if (base === "profile") return "profile";
+  if (base === "behavior") return "behavior";
+  if (base === "world") return "world";
+  if (base === "workstream") return "workstream";
+  if (base === "note" || base === "notes") return "note";
+  return "note";
+}
+
+function renderMemoryIndex(entries: MemoryEntry[]): string {
   const lines = [
     "# Memory",
     "",
     "Portable markdown memory converted by memory-bridge.",
     "",
+    "See the category files under memory/ for the full entries.",
+    "",
   ];
-  for (const category of [
-    "profile",
-    "behavior",
-    "world",
-    "workstream",
-    "note",
-  ] as const) {
-    const group = entries.filter((entry) => entry.category === category);
-    if (group.length === 0) continue;
-    lines.push(`## ${SECTION_TITLES[category]}`, "");
-    let currentEntity = "";
-    for (const entry of group) {
-      const entityLabel = entry.entity
-        ? `${entry.entity.kind}: ${entry.entity.name}`
-        : "";
-      if (entityLabel && entityLabel !== currentEntity) {
-        if (currentEntity !== "") lines.push("");
-        lines.push(`### ${entityLabel}`, "");
-        currentEntity = entityLabel;
-      }
-      if (!entityLabel) currentEntity = "";
-      lines.push(`- ${formatLearnedPrefix(entry.learnedAt)}${entry.content}`);
-    }
-    lines.push("");
+  const categories = (
+    ["profile", "behavior", "world", "workstream", "note"] as const
+  ).filter((category) => entries.some((entry) => entry.category === category));
+  if (categories.length === 0) {
+    lines.push("- No memories.", "");
+    return `${lines.join("\n")}\n`;
   }
+  for (const category of categories) {
+    lines.push(`- [${SECTION_TITLES[category]}](memory/${category}.md)`);
+  }
+  lines.push("");
   return `${lines.join("\n")}\n`;
 }
 
@@ -146,13 +161,18 @@ function renderCategoryFile(
   entries: MemoryEntry[],
 ): string {
   const lines = [`# ${SECTION_TITLES[category]}`, ""];
+  let currentEntity = "";
   for (const entry of entries) {
-    const entity = entry.entity
-      ? `[${entry.entity.kind}: ${entry.entity.name}] `
+    const entityLabel = entry.entity
+      ? `${entry.entity.kind}: ${entry.entity.name}`
       : "";
-    lines.push(
-      `- ${formatLearnedPrefix(entry.learnedAt)}${entity}${entry.content}`,
-    );
+    if (entityLabel && entityLabel !== currentEntity) {
+      if (currentEntity !== "") lines.push("");
+      lines.push(`## ${entityLabel}`, "");
+      currentEntity = entityLabel;
+    }
+    if (!entityLabel) currentEntity = "";
+    lines.push(formatEntryLine(entry, { entityPrefix: true }));
   }
   lines.push("");
   return lines.join("\n");

@@ -74,7 +74,7 @@ flowchart LR
   IR --> T[Any target adapter]
 ```
 
-Canonical entries keep `id`, `category` (`profile`, `behavior`, `world`, `workstream`, `note`), `content`, optional `learnedAt` (`YYYY-MM-DD`), optional `source` (`adapter`, `path`, `section`), optional `tags`, and optional `entity` (`kind`, `name`). Deduplication is deterministic: the same category, entity, and normalized content collapse to one entry, keeping the earliest date.
+Canonical entries keep `id`, `category` (`profile`, `behavior`, `world`, `workstream`, `note`), `content`, optional `learnedAt` (`YYYY-MM-DD`), optional `source` (`adapter`, `path`, `section`), optional `tags`, and optional `entity` (`kind`, `name`). Deduplication is deterministic: the same category, entity, and normalized content collapse to one entry, keeping the earliest date. Converted Markdown files keep original provenance in `<!-- mb-source {...} -->` comments so a later hop does not overwrite `source` with the intermediate file.
 
 ## CLI Quick Start
 
@@ -119,7 +119,7 @@ memory-bridge convert \
   --output /tmp/harborlight-cursor
 ```
 
-The CLI refuses to overwrite existing files unless you pass `--force`. Use `--dry-run` to preview, and `--json` for machine-readable output. `--from` can be omitted on `inspect`, `convert`, and `lint` when detection has a single clear winner. Pass `--left-from` / `--right-from` or `--to` when a path is ambiguous.
+The CLI refuses to overwrite existing files unless you pass `--force`. Use `--dry-run` to preview, and `--json` for machine-readable output. `--from` can be omitted on `inspect` and `convert` when detection has a single clear winner. For `lint`, omitting `--from` audits every strong tool format in the path (for example both `CLAUDE.md` and `AGENTS.md`) instead of silently picking one. Pass `--left-from` / `--right-from` or `--to` when a path is ambiguous.
 
 ## Before / After Demo
 
@@ -313,7 +313,7 @@ Sample trees for every adapter live in [`examples/`](examples/).
 | `convert --from <adapter> --to <adapter> --input <path> [--output <path>] [--dry-run] [--force] [--json]` | Convert between any two adapters, including canonical `json` |
 | `diff --left <path> --right <path> [--left-from <adapter>] [--right-from <adapter>] [--json]` | Compare two memory sources: only-left, only-right, shared, and changed entries |
 | `sync --source <path> --target <path> [--from <adapter>] [--to <adapter>] [--strategy merge\|prefer-source\|prefer-target] [--dry-run] [--force] [--json]` | Sync durable memories from source into target with overwrite protection |
-| `lint <path> [--from <adapter>] [--stale-days <n>] [--json]` | Audit duplicates, stale time-bound facts, contradictions, and vague or undated entries |
+| `lint <path> [--from <adapter>] [--stale-days <n>] [--strict] [--json]` | Audit duplicates, stale time-bound facts, contradictions, and vague or undated entries. Findings include source file/section. `--stale-days` must be a non-negative integer and is inclusive (`age >= n`). `--strict` exits 1 when any warning is reported. |
 | `list-adapters` | List adapters and the file patterns they recognize |
 
 `--help` and `--version` are also supported. The process sets `process.exitCode` so piped output is not truncated.

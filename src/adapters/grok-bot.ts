@@ -1,7 +1,7 @@
 import type { CollectedFile, MemoryAdapter } from "../adapter.js";
-import { formatLearnedPrefix } from "../markdown.js";
 import { parseMarkdownFile, documentFromEntries } from "../parse-helpers.js";
 import { basenamePosix, normalizeRelative } from "../paths.js";
+import { formatEntryLine } from "../render.js";
 import type { MemoryCategory, MemoryEntry } from "../schema.js";
 
 const FILE_PATTERNS = [
@@ -102,9 +102,7 @@ export const grokBotAdapter: MemoryAdapter = {
         if (!entityLabel && currentEntity !== "") {
           currentEntity = "";
         }
-        lines.push(
-          `- ${formatLearnedPrefix(entry.learnedAt)}${entry.content}`.trimEnd(),
-        );
+        lines.push(formatEntryLine(entry));
       }
       lines.push("");
     }

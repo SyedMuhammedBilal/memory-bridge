@@ -55,4 +55,26 @@ describe("grok-bot adapter", () => {
     assert.match(content, /### Person: Priya Shah/);
     assert.match(content, /\(learned 2026-03-12\)/);
   });
+
+  it("does not parse (none) placeholders as entries", () => {
+    const rendered = grokBotAdapter.render({
+      schemaVersion: "1.0",
+      entries: [
+        {
+          id: "mb_tea",
+          category: "profile",
+          content: "The maintainer likes tea.",
+        },
+      ],
+    });
+    const parsed = grokBotAdapter.parse(
+      context([file("memory.md", rendered.files[0]?.content ?? "")]),
+    );
+    assert.equal(parsed.entries.length, 1);
+    assert.equal(parsed.entries[0]?.content, "The maintainer likes tea.");
+    assert.equal(
+      parsed.entries.some((entry) => entry.content === "(none)"),
+      false,
+    );
+  });
 });
