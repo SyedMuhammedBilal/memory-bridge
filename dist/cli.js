@@ -1,0 +1,329 @@
+#!/usr/bin/env node
+import { convertMemory } from "./convert.js";
+import { detectPath } from "./detect.js";
+import { diffPaths, formatDiff } from "./diff.js";
+import { formatInspect, inspectPath } from "./inspect.js";
+import { formatDryRun, writeRenderedFiles } from "./io.js";
+import { formatLint, lintPath } from "./lint.js";
+import { listAdapters } from "./registry.js";
+import { formatSync, isSyncStrategy, syncMemory, targetHasExistingFiles, } from "./sync.js";
+const HELP = `memory-bridge — convert durable AI agent memory across ecosystems
+
+Usage:
+  memory-bridge detect <path>
+  memory-bridge inspect <path> [--from <adapter>] [--json]
+  memory-bridge convert --from <adapter> --to <adapter> --input <path> [--output <path>] [--dry-run] [--force] [--json]
+  memory-bridge diff --left <path> --right <path> [--left-from <adapter>] [--right-from <adapter>] [--json]
+  memory-bridge sync --source <path> --target <path> [--from <adapter>] [--to <adapter>] [--strategy merge|prefer-source|prefer-target] [--dry-run] [--force] [--json]
+  memory-bridge lint <path> [--from <adapter>] [--stale-days <n>] [--json]
+  memory-bridge list-adapters
+  memory-bridge --help
+  memory-bridge --version
+
+Adapters: json, claude-code, cursor, codex, grok-bot, markdown
+`;
+async function main() {
+    const parsed = parseArgs(process.argv.slice(2));
+    if (parsed.flags.help || parsed.command === "help" || parsed.command === undefined) {
+        if (parsed.flags.version) {
+            process.stdout.write("0.1.0\n");
+            return;
+        }
+        process.stdout.write(HELP);
+        if (parsed.command === undefined && !parsed.flags.help && !parsed.flags.version) {
+            process.exitCode = 1;
+        }
+        return;
+    }
+    if (parsed.flags.version || parsed.command === "version") {
+        process.stdout.write("0.1.0\n");
+        return;
+    }
+    switch (parsed.command) {
+        case "detect":
+            await runDetect(parsed);
+            return;
+        case "inspect":
+            await runInspect(parsed);
+            return;
+        case "convert":
+            await runConvert(parsed);
+            return;
+        case "diff":
+            await runDiff(parsed);
+            return;
+        case "sync":
+            await runSync(parsed);
+            return;
+        case "lint":
+            await runLint(parsed);
+            return;
+        case "list-adapters":
+            runListAdapters(parsed);
+            return;
+        default:
+            throw new Error(`Unknown command "${parsed.command}". Run memory-bridge --help.`);
+    }
+}
+async function runDetect(parsed) {
+    const target = parsed.positionals[0];
+    if (!target)
+        throw new Error("detect requires a <path>.");
+    const matches = await detectPath(target);
+    if (parsed.flags.json) {
+        process.stdout.write(`${JSON.stringify({ path: target, matches }, null, 2)}\n`);
+        return;
+    }
+    if (matches.length === 0) {
+        process.stdout.write(`No known memory formats detected in ${target}.\n`);
+        return;
+    }
+    const lines = [`Detected formats in ${target}:`];
+    for (const match of matches) {
+        lines.push(`- ${match.adapter} (${Math.round(match.confidence * 100)}%): ${match.reason}`);
+        lines.push(`    files: ${match.files.join(", ")}`);
+    }
+    process.stdout.write(`${lines.join("\n")}\n`);
+}
+async function runInspect(parsed) {
+    const target = parsed.positionals[0];
+    if (!target)
+        throw new Error("inspect requires a <path>.");
+    const from = stringFlag(parsed, "from");
+    const result = await inspectPath(target, from);
+    if (parsed.flags.json) {
+        process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+        return;
+    }
+    process.stdout.write(formatInspect(result));
+}
+async function runConvert(parsed) {
+    const to = stringFlag(parsed, "to");
+    const input = stringFlag(parsed, "input") ?? parsed.positionals[0];
+    const from = stringFlag(parsed, "from");
+    const output = stringFlag(parsed, "output");
+    if (!to)
+        throw new Error("convert requires --to <adapter>.");
+    if (!input)
+        throw new Error("convert requires --input <path>.");
+    const result = await convertMemory({ from, to, input });
+    const dryRun = Boolean(parsed.flags["dry-run"]);
+    const force = Boolean(parsed.flags.force);
+    const asJson = Boolean(parsed.flags.json);
+    if (asJson) {
+        process.stdout.write(`${JSON.stringify({
+            from: result.from,
+            to: result.to,
+            input: result.input,
+            dryRun,
+            duplicatesRemoved: result.duplicatesRemoved,
+            document: result.document,
+            files: result.files,
+        }, null, 2)}\n`);
+        if (!dryRun && output) {
+            await writeRenderedFiles({
+                outputPath: output,
+                files: result.files,
+                force,
+            });
+        }
+        return;
+    }
+    if (dryRun || !output) {
+        process.stdout.write(`Convert ${result.from} → ${result.to} (${result.document.entries.length} entries)\n`);
+        process.stdout.write(formatDryRun(result.files));
+        if (!dryRun && !output) {
+            process.stderr.write("No --output path given; printed a preview. Re-run with --output <path> to write files.\n");
+        }
+        return;
+    }
+    const written = await writeRenderedFiles({
+        outputPath: output,
+        files: result.files,
+        force,
+    });
+    process.stdout.write(`Wrote ${written.length} file(s) for ${result.from} → ${result.to}:\n${written
+        .map((file) => `- ${file}`)
+        .join("\n")}\n`);
+}
+async function runDiff(parsed) {
+    const left = stringFlag(parsed, "left") ?? parsed.positionals[0];
+    const right = stringFlag(parsed, "right") ?? parsed.positionals[1];
+    if (!left)
+        throw new Error("diff requires --left <path>.");
+    if (!right)
+        throw new Error("diff requires --right <path>.");
+    const result = await diffPaths({
+        left,
+        right,
+        leftFrom: stringFlag(parsed, "left-from"),
+        rightFrom: stringFlag(parsed, "right-from"),
+    });
+    if (parsed.flags.json) {
+        process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+        return;
+    }
+    process.stdout.write(formatDiff(result));
+}
+async function runSync(parsed) {
+    const source = stringFlag(parsed, "source") ?? parsed.positionals[0];
+    const target = stringFlag(parsed, "target") ?? parsed.positionals[1];
+    if (!source)
+        throw new Error("sync requires --source <path>.");
+    if (!target)
+        throw new Error("sync requires --target <path>.");
+    const strategyFlag = stringFlag(parsed, "strategy") ?? "merge";
+    if (!isSyncStrategy(strategyFlag)) {
+        throw new Error(`Unknown sync strategy "${strategyFlag}". Use merge, prefer-source, or prefer-target.`);
+    }
+    const result = await syncMemory({
+        source,
+        target,
+        from: stringFlag(parsed, "from"),
+        to: stringFlag(parsed, "to"),
+        strategy: strategyFlag,
+    });
+    const dryRun = Boolean(parsed.flags["dry-run"]);
+    const force = Boolean(parsed.flags.force);
+    const asJson = Boolean(parsed.flags.json);
+    const exists = await targetHasExistingFiles(target, result.files);
+    if (!dryRun && exists && !force) {
+        throw new Error(`Refusing to overwrite existing files in ${target}. Pass --dry-run to preview or --force to replace them.`);
+    }
+    if (asJson) {
+        process.stdout.write(`${JSON.stringify({
+            ...result,
+            dryRun,
+        }, null, 2)}\n`);
+    }
+    else {
+        process.stdout.write(formatSync(result, dryRun));
+        if (dryRun) {
+            process.stdout.write(formatDryRun(result.files));
+        }
+    }
+    if (dryRun)
+        return;
+    const written = await writeRenderedFiles({
+        outputPath: target,
+        files: result.files,
+        force: force || !exists,
+    });
+    if (!asJson) {
+        process.stdout.write(`Wrote ${written.length} file(s) to ${target}:\n${written
+            .map((file) => `- ${file}`)
+            .join("\n")}\n`);
+    }
+}
+async function runLint(parsed) {
+    const target = parsed.positionals[0];
+    if (!target)
+        throw new Error("lint requires a <path>.");
+    const staleDays = parseStaleDays(stringFlag(parsed, "stale-days"));
+    const result = await lintPath(target, {
+        from: stringFlag(parsed, "from"),
+        staleDays,
+    });
+    if (parsed.flags.json) {
+        process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+        return;
+    }
+    process.stdout.write(formatLint(result));
+}
+function runListAdapters(parsed) {
+    const adapters = listAdapters().map((adapter) => ({
+        name: adapter.name,
+        displayName: adapter.displayName,
+        description: adapter.description,
+        filePatterns: adapter.filePatterns,
+    }));
+    if (parsed.flags.json) {
+        process.stdout.write(`${JSON.stringify({ adapters }, null, 2)}\n`);
+        return;
+    }
+    const lines = ["Available adapters:"];
+    for (const adapter of adapters) {
+        lines.push(`- ${adapter.name} (${adapter.displayName})`);
+        lines.push(`    ${adapter.description}`);
+        lines.push(`    patterns: ${adapter.filePatterns.join(", ")}`);
+    }
+    process.stdout.write(`${lines.join("\n")}\n`);
+}
+function parseArgs(argv) {
+    const flags = {};
+    const positionals = [];
+    let command;
+    for (let i = 0; i < argv.length; i += 1) {
+        const token = argv[i];
+        if (!token)
+            continue;
+        if (token === "--") {
+            positionals.push(...argv.slice(i + 1));
+            break;
+        }
+        if (token.startsWith("--")) {
+            const body = token.slice(2);
+            const eq = body.indexOf("=");
+            if (eq !== -1) {
+                flags[body.slice(0, eq)] = body.slice(eq + 1);
+                continue;
+            }
+            const next = argv[i + 1];
+            if (next && !next.startsWith("-") && takesValue(body)) {
+                flags[body] = next;
+                i += 1;
+                continue;
+            }
+            flags[body] = true;
+            continue;
+        }
+        if (token === "-h") {
+            flags.help = true;
+            continue;
+        }
+        if (token === "-v") {
+            flags.version = true;
+            continue;
+        }
+        if (!command) {
+            command = token;
+            continue;
+        }
+        positionals.push(token);
+    }
+    return { command, positionals, flags };
+}
+function takesValue(flag) {
+    return [
+        "from",
+        "to",
+        "input",
+        "output",
+        "left",
+        "right",
+        "left-from",
+        "right-from",
+        "source",
+        "target",
+        "strategy",
+        "stale-days",
+    ].includes(flag);
+}
+function stringFlag(parsed, name) {
+    const value = parsed.flags[name];
+    return typeof value === "string" ? value : undefined;
+}
+function parseStaleDays(value) {
+    if (value === undefined)
+        return undefined;
+    if (!/^\d+$/.test(value)) {
+        throw new Error("--stale-days must be a non-negative integer.");
+    }
+    return Number(value);
+}
+main().catch((error) => {
+    const message = error instanceof Error ? error.message : String(error);
+    process.stderr.write(`memory-bridge: ${message}\n`);
+    process.exitCode = 1;
+});
+//# sourceMappingURL=cli.js.map
