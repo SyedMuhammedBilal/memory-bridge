@@ -2,12 +2,12 @@
 name: memory-bridge
 description: Convert, diff, sync, and lint durable AI agent memory and behavioral rules across Claude Code, Cursor, Codex, GitHub Copilot, Grok Bot/BOS, and portable Markdown. Use when the user asks to migrate, sync, inspect, compare, audit, or convert CLAUDE.md, MEMORY.md, .cursor/rules, .cursorrules, AGENTS.md, .github/copilot-instructions.md, or Grok Bot memory.
 license: MIT
-compatibility: Requires Node.js 20+. Run the CLI with `npx membridge`, `npx skills add SyedMuhammedBilal/memory-bridge`, `npx github:SyedMuhammedBilal/memory-bridge`, a global install, or `node dist/cli.js` from a local checkout. The unscoped npm package named memory-bridge is a different tool.
+compatibility: Requires Node.js 20+. Run the CLI with `npx @syedbielal/membridge`, `npx skills add SyedMuhammedBilal/memory-bridge`, `npx github:SyedMuhammedBilal/memory-bridge`, `npm install -g @syedbielal/membridge`, or `node dist/cli.js` from a local checkout. The unscoped npm package named memory-bridge is a different tool.
 ---
 
 # memory-bridge
 
-Use this skill to inspect, compare, sync, lint, or convert durable memory and rules between agent ecosystems. Prefer `npx membridge lint .`, `npx skills add SyedMuhammedBilal/memory-bridge`, the globally installed `membridge` binary, or the local CLI in this repository. `npx github:SyedMuhammedBilal/memory-bridge` remains the direct GitHub alternative. Do not invent a new memory format when an adapter already exists.
+Use this skill to inspect, compare, sync, lint, or convert durable memory and rules between agent ecosystems. Prefer `npx @syedbielal/membridge lint .`, `npx skills add SyedMuhammedBilal/memory-bridge`, the globally installed `membridge` binary, or the local CLI in this repository. `npx github:SyedMuhammedBilal/memory-bridge` remains the direct GitHub alternative. Do not invent a new memory format when an adapter already exists.
 
 ## When to use
 
@@ -19,15 +19,15 @@ Use this skill to inspect, compare, sync, lint, or convert durable memory and ru
 
 ## Setup
 
-Requires Node.js 20+. Prefer `npx membridge`. The unscoped npm package named memory-bridge is unrelated.
+Requires Node.js 20+. Prefer `npx @syedbielal/membridge`. The unscoped npm package named memory-bridge is unrelated.
 
 Without a clone:
 
 ```bash
 npx skills add SyedMuhammedBilal/memory-bridge
-npx membridge lint .
-npx membridge --help
-npx membridge list-adapters
+npx @syedbielal/membridge lint .
+npx @syedbielal/membridge --help
+npx @syedbielal/membridge list-adapters
 ```
 
 Direct GitHub alternative:
@@ -36,7 +36,7 @@ Direct GitHub alternative:
 npx github:SyedMuhammedBilal/memory-bridge lint .
 ```
 
-On npm 12, add `--allow-git=all` to GitHub `npx` commands. For a global install, use `npm install -g --install-links github:SyedMuhammedBilal/memory-bridge`.
+On npm 12, add `--allow-git=all` to GitHub `npx` commands. For a global install, use `npm install -g @syedbielal/membridge`, which provides the `membridge` and `memory-bridge` commands. GitHub global install remains `npm install -g --install-links github:SyedMuhammedBilal/memory-bridge`.
 
 From a local checkout, `npm install` runs `prepare` and compiles `dist/cli.js`:
 
@@ -49,7 +49,7 @@ If `dist/cli.js` is missing, run `npm install` or `npm run build` first. Do not 
 
 ## Workflow
 
-In the commands below, `membridge` means `npx membridge`, `npx github:SyedMuhammedBilal/memory-bridge`, the globally installed binary, or `node dist/cli.js` from a built checkout.
+In the commands below, `membridge` means `npx @syedbielal/membridge`, `npx github:SyedMuhammedBilal/memory-bridge`, the globally installed binary, or `node dist/cli.js` from a built checkout.
 
 1. Detect formats in the source path:
 

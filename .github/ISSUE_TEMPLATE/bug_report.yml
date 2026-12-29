@@ -1,0 +1,60 @@
+name: Bug report
+description: Report a CLI, adapter, lint, or conversion bug.
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for filing a bug. Search existing issues first, and use private vulnerability reporting for security problems.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `membridge --version`, or the `@syedbielal/membridge` package version.
+      placeholder: "0.2.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you run the CLI?
+      options:
+        - npx @syedbielal/membridge
+        - npm install -g @syedbielal/membridge
+        - npx github:SyedMuhammedBilal/memory-bridge
+        - Local checkout (node dist/cli.js)
+        - GitHub Action
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction steps
+      description: Include the command, adapter names, and a minimal memory tree if possible.
+      placeholder: |
+        1. npx @syedbielal/membridge lint examples/grok-bot --from grok-bot
+        2. ...
+      render: bash
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Paste CLI output or the unexpected converted files.
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version
+      placeholder: "20.x or 22.x"
+    validations:
+      required: true
