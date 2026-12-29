@@ -437,10 +437,10 @@ describe("CLI subprocess", () => {
     JSON.parse(formatJson.stdout);
   });
 
-  it("prints version 0.2.0", async () => {
+  it("prints version 0.2.1", async () => {
     const result = await runCli(["--version"]);
     assert.equal(result.code, 0);
-    assert.equal(result.stdout.trim(), "0.2.0");
+    assert.equal(result.stdout.trim(), "0.2.1");
   });
 
   it("creates a missing sync target when --to is provided", async () => {
