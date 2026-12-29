@@ -6,10 +6,23 @@ import { describe, it } from "node:test";
 import { repoRoot } from "./helpers.js";
 
 interface PackageManifest {
+  name?: string;
+  version?: string;
+  publishConfig?: { access?: string };
   bin?: Record<string, string>;
 }
 
 describe("npm publish bin entries", () => {
+  it("publishes as the scoped @syedbielal/membridge package", () => {
+    const manifest = JSON.parse(
+      readFileSync(path.join(repoRoot, "package.json"), "utf8"),
+    ) as PackageManifest;
+
+    assert.equal(manifest.name, "@syedbielal/membridge");
+    assert.equal(manifest.version, "0.2.1");
+    assert.equal(manifest.publishConfig?.access, "public");
+  });
+
   it("keeps canonical bin paths that npm publish will not rewrite", () => {
     const manifest = JSON.parse(
       readFileSync(path.join(repoRoot, "package.json"), "utf8"),

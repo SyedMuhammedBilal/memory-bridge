@@ -4,10 +4,8 @@
 
 <p align="center">
   <a href="https://github.com/SyedMuhammedBilal/memory-bridge/actions/workflows/ci.yml"><img src="https://github.com/SyedMuhammedBilal/memory-bridge/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://www.npmjs.com/package/@syedbielal/membridge"><img src="https://img.shields.io/npm/v/@syedbielal/membridge.svg" alt="npm version" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
-  <img src="https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=nodedotjs&logoColor=white" alt="Node.js >= 20" />
-  <img src="https://img.shields.io/badge/runtime%20dependencies-0-blue.svg" alt="Runtime dependencies: 0" />
-  <img src="https://img.shields.io/badge/schema-IR%20v1.0-8A2BE2.svg" alt="Canonical IR v1.0" />
 </p>
 
 <p align="center">
@@ -26,7 +24,7 @@
   <img src="assets/demo.svg" alt="Terminal demo of memory-bridge detect, lint, diff, and convert" width="860" />
 </p>
 
-`membridge` (package `membridge`, repo `memory-bridge`) is an open-source **agent skill** (`SKILL.md`) and a lightweight TypeScript CLI. Install the skill, or run the CLI with `npx membridge`, and convert, compare, sync, and lint memory files through a canonical intermediate format (`schemaVersion: "1.0"`). Requires Node.js 20+.
+`membridge` (package [`@syedbielal/membridge`](https://www.npmjs.com/package/@syedbielal/membridge), repo `memory-bridge`) is an open-source **agent skill** (`SKILL.md`) and a lightweight TypeScript CLI. Install the skill, or run the CLI with `npx @syedbielal/membridge`, and convert, compare, sync, and lint memory files through a canonical intermediate format (`schemaVersion: "1.0"`). Requires Node.js 20+.
 
 ## Drop-In Agent Skill (`SKILL.md`)
 
@@ -41,7 +39,7 @@ npx skills add SyedMuhammedBilal/memory-bridge
 Then lint a repository and ask the agent:
 
 ```bash
-npx membridge lint .
+npx @syedbielal/membridge lint .
 ```
 
 > Detect which memory formats exist in this repo and inspect them.
@@ -84,16 +82,16 @@ Canonical entries keep `id`, `category` (`profile`, `behavior`, `world`, `workst
 
 ## CLI Quick Start
 
-Run the CLI with `npx` (no clone needed). The install compiles `dist/cli.js` automatically:
+Run the CLI with `npx` (no clone needed):
 
 ```bash
-npx membridge lint .
-npx membridge list-adapters
-npx membridge detect ./my-repo
-npx membridge convert --from claude-code --to cursor --input ./my-repo --dry-run
+npx @syedbielal/membridge lint .
+npx @syedbielal/membridge list-adapters
+npx @syedbielal/membridge detect ./my-repo
+npx @syedbielal/membridge convert --from claude-code --to cursor --input ./my-repo --dry-run
 ```
 
-Until the package is published to npm, install from GitHub:
+Install from GitHub:
 
 ```bash
 npx github:SyedMuhammedBilal/memory-bridge lint .
@@ -102,31 +100,31 @@ npx github:SyedMuhammedBilal/memory-bridge lint .
 Or install globally:
 
 ```bash
-npm install -g --install-links github:SyedMuhammedBilal/memory-bridge
+npm install -g @syedbielal/membridge
 membridge list-adapters
 ```
 
-`--install-links` copies the GitHub checkout into the global prefix. npm 10 and 11 otherwise symlink that checkout to a temporary clone and the `membridge` binary disappears. npm 12 disables git installs by default, so add `--allow-git=all` (and keep `--install-links` if you want the same copy behavior).
+A global install provides the `membridge` and `memory-bridge` commands. GitHub remains a direct alternative with `npx github:SyedMuhammedBilal/memory-bridge`. To install globally from GitHub, use `npm install -g --install-links github:SyedMuhammedBilal/memory-bridge`. `--install-links` copies the GitHub checkout into the global prefix. npm 10 and 11 otherwise symlink that checkout to a temporary clone and the `membridge` binary disappears. npm 12 disables git installs by default, so add `--allow-git=all` (and keep `--install-links` if you want the same copy behavior). On npm 12, prefix GitHub `npx` commands with `--allow-git=all`.
 
-The unscoped `memory-bridge` name on the npm registry belongs to a different package. Use `npx membridge` after publish, `npx github:SyedMuhammedBilal/memory-bridge` as the direct GitHub alternative, or the globally installed `membridge` / `memory-bridge` binaries from this repository. On npm 12, prefix GitHub `npx` commands with `--allow-git=all`.
+The unscoped `memory-bridge` name on the npm registry belongs to a different package. Use `npx @syedbielal/membridge`, `npx github:SyedMuhammedBilal/memory-bridge` as the direct GitHub alternative, or the globally installed `membridge` / `memory-bridge` binaries from this repository.
 
 Against this repository’s samples:
 
 ```bash
-npx membridge list-adapters
-npx membridge detect examples/claude-code
-npx membridge inspect examples/grok-bot
-npx membridge lint examples/grok-bot --from grok-bot
-npx membridge lint . --json
-npx membridge diff --left examples/grok-bot --right examples/markdown --left-from grok-bot --right-from markdown
-npx membridge convert --from grok-bot --to copilot --input examples/grok-bot --dry-run
-npx membridge sync --source examples/grok-bot --target /tmp/harborlight-md --from grok-bot --to markdown --dry-run
+npx @syedbielal/membridge list-adapters
+npx @syedbielal/membridge detect examples/claude-code
+npx @syedbielal/membridge inspect examples/grok-bot
+npx @syedbielal/membridge lint examples/grok-bot --from grok-bot
+npx @syedbielal/membridge lint . --json
+npx @syedbielal/membridge diff --left examples/grok-bot --right examples/markdown --left-from grok-bot --right-from markdown
+npx @syedbielal/membridge convert --from grok-bot --to copilot --input examples/grok-bot --dry-run
+npx @syedbielal/membridge sync --source examples/grok-bot --target /tmp/harborlight-md --from grok-bot --to markdown --dry-run
 ```
 
 Write converted files to a new directory:
 
 ```bash
-npx membridge convert \
+npx @syedbielal/membridge convert \
   --from claude-code \
   --to cursor \
   --input examples/claude-code \
