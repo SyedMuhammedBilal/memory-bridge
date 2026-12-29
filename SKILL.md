@@ -2,12 +2,12 @@
 name: memory-bridge
 description: Convert, diff, sync, and lint durable AI agent memory and behavioral rules across Claude Code, Cursor, Codex, Grok Bot/BOS, and portable Markdown. Use when the user asks to migrate, sync, inspect, compare, audit, or convert CLAUDE.md, MEMORY.md, .cursor/rules, .cursorrules, AGENTS.md, or Grok Bot memory.
 license: MIT
-compatibility: Requires Node.js 20+ and a local checkout of memory-bridge. The CLI is not published to npm yet.
+compatibility: Requires Node.js 20+. Run the CLI with `npx github:SyedMuhammedBilal/memory-bridge`, a global `github:SyedMuhammedBilal/memory-bridge` install, or `node dist/cli.js` from a local checkout. The unscoped npm package named memory-bridge is a different tool.
 ---
 
 # memory-bridge
 
-Use this skill to inspect, compare, sync, lint, or convert durable memory and rules between agent ecosystems. Prefer the local CLI in this repository. Do not invent a new memory format when an adapter already exists.
+Use this skill to inspect, compare, sync, lint, or convert durable memory and rules between agent ecosystems. Prefer `npx github:SyedMuhammedBilal/memory-bridge`, the globally installed `memory-bridge` binary, or the local CLI in this repository. Do not invent a new memory format when an adapter already exists.
 
 ## When to use
 
@@ -19,41 +19,53 @@ Use this skill to inspect, compare, sync, lint, or convert durable memory and ru
 
 ## Setup
 
-This package is not on npm yet. From a local checkout:
+Requires Node.js 20+. Always invoke this CLI from GitHub or from a local checkout. The unscoped npm package named memory-bridge is unrelated.
+
+Without a clone:
+
+```bash
+npx github:SyedMuhammedBilal/memory-bridge --help
+npx github:SyedMuhammedBilal/memory-bridge list-adapters
+```
+
+On npm 12, add `--allow-git=all` to those `npx` commands. For a global install, use `npm install -g --install-links github:SyedMuhammedBilal/memory-bridge`.
+
+From a local checkout, `npm install` runs `prepare` and compiles `dist/cli.js`:
 
 ```bash
 npm install
-npm run build
 node dist/cli.js --help
 ```
 
-If `dist/cli.js` is missing, build first. Do not publish the package.
+If `dist/cli.js` is missing, run `npm install` or `npm run build` first. Do not publish the package.
 
 ## Workflow
+
+In the commands below, `memory-bridge` means `npx github:SyedMuhammedBilal/memory-bridge`, the globally installed binary, or `node dist/cli.js` from a built checkout.
 
 1. Detect formats in the source path:
 
 ```bash
-node dist/cli.js detect <path>
+memory-bridge detect <path>
 ```
 
 2. Inspect entries, categories, dates, and duplicates:
 
 ```bash
-node dist/cli.js inspect <path> --from <adapter>
+memory-bridge inspect <path> --from <adapter>
 ```
 
 3. Audit a memory file before migrating it:
 
 ```bash
-node dist/cli.js lint <path> --from <adapter>
-node dist/cli.js lint <path> --stale-days 90 --json
+memory-bridge lint <path> --from <adapter>
+memory-bridge lint <path> --stale-days 90 --json
 ```
 
 4. Compare two memory sources:
 
 ```bash
-node dist/cli.js diff --left <path> --right <path> --left-from <adapter> --right-from <adapter>
+memory-bridge diff --left <path> --right <path> --left-from <adapter> --right-from <adapter>
 ```
 
 `--left-from` and `--right-from` can be omitted when detection has a single clear winner.
@@ -61,15 +73,15 @@ node dist/cli.js diff --left <path> --right <path> --left-from <adapter> --right
 5. Preview a conversion or sync. Always dry-run before writing:
 
 ```bash
-node dist/cli.js convert --from <adapter> --to <adapter> --input <path> --dry-run
-node dist/cli.js sync --source <path> --target <path> --from <adapter> --to <adapter> --dry-run
+memory-bridge convert --from <adapter> --to <adapter> --input <path> --dry-run
+memory-bridge sync --source <path> --target <path> --from <adapter> --to <adapter> --dry-run
 ```
 
 6. Write output only after the preview looks right. The CLI refuses to overwrite existing files unless `--force` is passed:
 
 ```bash
-node dist/cli.js convert --from <adapter> --to <adapter> --input <path> --output <path>
-node dist/cli.js sync --source <path> --target <path> --strategy merge --force
+memory-bridge convert --from <adapter> --to <adapter> --input <path> --output <path>
+memory-bridge sync --source <path> --target <path> --strategy merge --force
 ```
 
 Sync strategies:
@@ -91,7 +103,7 @@ Sync strategies:
 | `markdown` | Portable `MEMORY.md` and markdown memory folders |
 | `json` | Canonical intermediate representation |
 
-Run `node dist/cli.js list-adapters` for the current registry.
+Run `memory-bridge list-adapters` for the current registry.
 
 ## Safety
 

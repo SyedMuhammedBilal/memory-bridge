@@ -26,27 +26,17 @@
   <img src="assets/demo.svg" alt="Terminal demo of memory-bridge detect, lint, diff, and convert" width="860" />
 </p>
 
-`memory-bridge` is an open-source **agent skill** (`SKILL.md`) and a lightweight TypeScript CLI. Drop the repo into your agent, or run the CLI from a local checkout, and convert, compare, sync, and lint memory files through a canonical intermediate format (`schemaVersion: "1.0"`).
+`memory-bridge` is an open-source **agent skill** (`SKILL.md`) and a lightweight TypeScript CLI. Install the skill, or run the CLI with `npx` from GitHub, and convert, compare, sync, and lint memory files through a canonical intermediate format (`schemaVersion: "1.0"`). Requires Node.js 20+.
 
 ## Drop-In Agent Skill (`SKILL.md`)
 
-Clone this repository into the skills folder your agent already loads. Keep the whole checkout together: `SKILL.md` sits at the repo root and tells the agent to build and run the local CLI.
+Install as an Agent Skill (Claude Code, Cursor, Codex, etc.):
 
 ```bash
-# Cursor (project)
-git clone https://github.com/SyedMuhammedBilal/memory-bridge.git .cursor/skills/memory-bridge
-
-# Claude Code (project)
-git clone https://github.com/SyedMuhammedBilal/memory-bridge.git .claude/skills/memory-bridge
-
-# Codex (project)
-git clone https://github.com/SyedMuhammedBilal/memory-bridge.git .agents/skills/memory-bridge
-
-# Grok Bot / BOS (on the bot computer)
-git clone https://github.com/SyedMuhammedBilal/memory-bridge.git ~/agent-data/workflows/memory-bridge
+npx skills add SyedMuhammedBilal/memory-bridge
 ```
 
-Personal installs use the matching home directories: `~/.cursor/skills/memory-bridge`, `~/.claude/skills/memory-bridge`, and `~/.agents/skills/memory-bridge`.
+`SKILL.md` sits at the repo root and tells the agent how to run the CLI.
 
 Then ask the agent:
 
@@ -88,30 +78,41 @@ Canonical entries keep `id`, `category` (`profile`, `behavior`, `world`, `workst
 
 ## CLI Quick Start
 
-Requires Node.js 20+. An npm publish is coming next; until then, run the CLI from a local checkout. After publish, the same commands will work as `npx memory-bridge …`.
+Run the CLI with `npx` (no clone needed). The install compiles `dist/cli.js` automatically:
 
 ```bash
-# Coming next, after the first npm publish:
-# npx memory-bridge detect examples/claude-code
+npx github:SyedMuhammedBilal/memory-bridge list-adapters
+npx github:SyedMuhammedBilal/memory-bridge detect ./my-repo
+npx github:SyedMuhammedBilal/memory-bridge convert --from claude-code --to cursor --input ./my-repo --dry-run
+```
 
-git clone https://github.com/SyedMuhammedBilal/memory-bridge.git
-cd memory-bridge
-npm install
-npm run build
+Or install globally:
 
-node dist/cli.js list-adapters
-node dist/cli.js detect examples/claude-code
-node dist/cli.js inspect examples/grok-bot
-node dist/cli.js lint examples/grok-bot --from grok-bot
-node dist/cli.js diff --left examples/grok-bot --right examples/markdown --left-from grok-bot --right-from markdown
-node dist/cli.js convert --from grok-bot --to codex --input examples/grok-bot --dry-run
-node dist/cli.js sync --source examples/grok-bot --target /tmp/harborlight-md --from grok-bot --to markdown --dry-run
+```bash
+npm install -g --install-links github:SyedMuhammedBilal/memory-bridge
+memory-bridge list-adapters
+```
+
+`--install-links` copies the GitHub checkout into the global prefix. npm 10 and 11 otherwise symlink that checkout to a temporary clone and the `memory-bridge` binary disappears. npm 12 disables git installs by default, so add `--allow-git=all` (and keep `--install-links` if you want the same copy behavior).
+
+The `memory-bridge` name on the npm registry belongs to a different package, so always invoke this CLI as `npx github:SyedMuhammedBilal/memory-bridge` or as the globally installed `memory-bridge` binary. On npm 12, prefix GitHub `npx` commands with `--allow-git=all`.
+
+Against this repository’s samples, after a global install:
+
+```bash
+memory-bridge list-adapters
+memory-bridge detect examples/claude-code
+memory-bridge inspect examples/grok-bot
+memory-bridge lint examples/grok-bot --from grok-bot
+memory-bridge diff --left examples/grok-bot --right examples/markdown --left-from grok-bot --right-from markdown
+memory-bridge convert --from grok-bot --to codex --input examples/grok-bot --dry-run
+memory-bridge sync --source examples/grok-bot --target /tmp/harborlight-md --from grok-bot --to markdown --dry-run
 ```
 
 Write converted files to a new directory:
 
 ```bash
-node dist/cli.js convert \
+memory-bridge convert \
   --from claude-code \
   --to cursor \
   --input examples/claude-code \
@@ -127,7 +128,7 @@ These commands and snippets were captured from this repository’s CLI against `
 Detect Claude Code memory:
 
 ```bash
-node dist/cli.js detect examples/claude-code
+memory-bridge detect examples/claude-code
 ```
 
 ```text
@@ -141,7 +142,7 @@ Detected formats in examples/claude-code:
 Inspect the Grok Bot sample:
 
 ```bash
-node dist/cli.js inspect examples/grok-bot
+memory-bridge inspect examples/grok-bot
 ```
 
 ```text
@@ -162,7 +163,7 @@ By category:
 Lint that same file:
 
 ```bash
-node dist/cli.js lint examples/grok-bot --from grok-bot
+memory-bridge lint examples/grok-bot --from grok-bot
 ```
 
 ```text
@@ -180,7 +181,7 @@ Findings: 4 (0 warn, 4 info)
 Diff Grok Bot memory against the portable Markdown sample:
 
 ```bash
-node dist/cli.js diff --left examples/grok-bot --right examples/markdown --left-from grok-bot --right-from markdown
+memory-bridge diff --left examples/grok-bot --right examples/markdown --left-from grok-bot --right-from markdown
 ```
 
 ```text
@@ -229,7 +230,7 @@ Shared:
 Convert to Codex:
 
 ```bash
-node dist/cli.js convert --from grok-bot --to codex --input examples/grok-bot --dry-run
+memory-bridge convert --from grok-bot --to codex --input examples/grok-bot --dry-run
 ```
 
 **After** — CLI preview of `AGENTS.md`:
@@ -272,7 +273,7 @@ Durable instructions and notes converted by memory-bridge.
 Preview a merge sync into a new Markdown tree:
 
 ```bash
-node dist/cli.js sync --source examples/markdown --target /tmp/mb-sync-preview --from markdown --to grok-bot --dry-run
+memory-bridge sync --source examples/markdown --target /tmp/mb-sync-preview --from markdown --to grok-bot --dry-run
 ```
 
 ```text
@@ -337,7 +338,7 @@ A complete starter template lives in [CONTRIBUTING.md](CONTRIBUTING.md). After y
 
 ```bash
 npm test
-node dist/cli.js list-adapters
+memory-bridge list-adapters
 ```
 
 ## Good First PRs
@@ -356,13 +357,34 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, adapter rules, and the PR chec
 ## Development
 
 ```bash
+git clone https://github.com/SyedMuhammedBilal/memory-bridge.git
+cd memory-bridge
 npm install
 npm run typecheck
 npm run build
 npm test
+node dist/cli.js list-adapters
 ```
 
-CI runs install, typecheck, build, and tests on Node.js 20 and 22.
+`npm install` runs the `prepare` script and compiles `dist/cli.js`. The compiled CLI is also committed so GitHub installs still work when a global prepare step cannot see TypeScript. CI runs install, typecheck, build, and tests on Node.js 20 and 22.
+
+To install the skill from a local checkout instead of `npx skills add`:
+
+```bash
+# Cursor (project)
+git clone https://github.com/SyedMuhammedBilal/memory-bridge.git .cursor/skills/memory-bridge
+
+# Claude Code (project)
+git clone https://github.com/SyedMuhammedBilal/memory-bridge.git .claude/skills/memory-bridge
+
+# Codex (project)
+git clone https://github.com/SyedMuhammedBilal/memory-bridge.git .agents/skills/memory-bridge
+
+# Grok Bot / BOS (on the bot computer)
+git clone https://github.com/SyedMuhammedBilal/memory-bridge.git ~/agent-data/workflows/memory-bridge
+```
+
+Personal installs use the matching home directories: `~/.cursor/skills/memory-bridge`, `~/.claude/skills/memory-bridge`, and `~/.agents/skills/memory-bridge`.
 
 ## License
 

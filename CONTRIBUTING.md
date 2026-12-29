@@ -5,6 +5,8 @@ Thanks for helping make memory-bridge easier to fork. The fastest useful PR is a
 ## Setup
 
 ```bash
+git clone https://github.com/SyedMuhammedBilal/memory-bridge.git
+cd memory-bridge
 npm install
 npm run typecheck
 npm test
