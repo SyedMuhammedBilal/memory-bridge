@@ -1,6 +1,6 @@
 {
   "name": "memory-bridge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Convert durable AI agent memory and behavioral rules across Claude Code, Cursor, Codex, Grok Bot/BOS, and Markdown.",
   "license": "MIT",
   "author": "Syed Belal",
