@@ -20,3 +20,12 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
+      - name: npm publish dry-run emits no bin warnings
+        run: |
+          set -euo pipefail
+          output="$(npm publish --dry-run --ignore-scripts 2>&1)"
+          printf '%s\n' "$output"
+          if printf '%s\n' "$output" | grep -E 'bin\[|script name|auto-corrected some errors|invalid and removed'; then
+            echo "npm publish --dry-run emitted bin or publish warnings"
+            exit 1
+          fi
