@@ -80,7 +80,9 @@ function isPreamble(block) {
         title === "durable memory" ||
         title === "claude.md" ||
         title === "agents.md" ||
-        title === "agents.override.md");
+        title === "agents.override.md" ||
+        title === "copilot instructions" ||
+        title === "copilot-instructions.md");
 }
 export function documentFromEntries(entries) {
     return {

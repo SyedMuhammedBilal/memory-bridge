@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <strong>Move durable agent memory and rules between Claude Code, Cursor, Codex, Grok Bot / BOS, and Markdown — without losing dates, categories, or provenance.</strong>
+  <strong>Move durable agent memory and rules between Claude Code, Cursor, Codex, GitHub Copilot, Grok Bot / BOS, and Markdown — without losing dates, categories, or provenance.</strong>
 </p>
 
 <p align="center">
@@ -26,7 +26,7 @@
   <img src="assets/demo.svg" alt="Terminal demo of memory-bridge detect, lint, diff, and convert" width="860" />
 </p>
 
-`memory-bridge` is an open-source **agent skill** (`SKILL.md`) and a lightweight TypeScript CLI. Install the skill, or run the CLI with `npx` from GitHub, and convert, compare, sync, and lint memory files through a canonical intermediate format (`schemaVersion: "1.0"`). Requires Node.js 20+.
+`membridge` (package `membridge`, repo `memory-bridge`) is an open-source **agent skill** (`SKILL.md`) and a lightweight TypeScript CLI. Install the skill, or run the CLI with `npx membridge`, and convert, compare, sync, and lint memory files through a canonical intermediate format (`schemaVersion: "1.0"`). Requires Node.js 20+.
 
 ## Drop-In Agent Skill (`SKILL.md`)
 
@@ -38,7 +38,11 @@ npx skills add SyedMuhammedBilal/memory-bridge
 
 `SKILL.md` sits at the repo root and tells the agent how to run the CLI.
 
-Then ask the agent:
+Then lint a repository and ask the agent:
+
+```bash
+npx membridge lint .
+```
 
 > Detect which memory formats exist in this repo and inspect them.
 
@@ -59,6 +63,7 @@ Every agent stores standing instructions and learned facts in a different shape:
 - Claude Code uses `CLAUDE.md`, `.claude/rules/*.md`, and `MEMORY.md` topic files.
 - Cursor uses `.cursor/rules/*.mdc` with YAML frontmatter, plus legacy `.cursorrules`.
 - Codex uses sectioned `AGENTS.md`.
+- GitHub Copilot uses `.github/copilot-instructions.md` and path-scoped `.github/instructions/*.instructions.md`.
 - Grok Bot / BOS use `user_profile`, `behavior`, `world`, and `workstream` facts with `(learned YYYY-MM-DD)` dates and entity headers.
 - Portable notes often live in a plain `MEMORY.md`.
 
@@ -69,6 +74,7 @@ flowchart LR
   CC[Claude Code] --> IR[Canonical IR v1.0]
   CU[Cursor] --> IR
   CX[Codex] --> IR
+  CP[GitHub Copilot] --> IR
   GB[Grok Bot and BOS] --> IR
   MD[Markdown] --> IR
   IR --> T[Any target adapter]
@@ -81,38 +87,46 @@ Canonical entries keep `id`, `category` (`profile`, `behavior`, `world`, `workst
 Run the CLI with `npx` (no clone needed). The install compiles `dist/cli.js` automatically:
 
 ```bash
-npx github:SyedMuhammedBilal/memory-bridge list-adapters
-npx github:SyedMuhammedBilal/memory-bridge detect ./my-repo
-npx github:SyedMuhammedBilal/memory-bridge convert --from claude-code --to cursor --input ./my-repo --dry-run
+npx membridge lint .
+npx membridge list-adapters
+npx membridge detect ./my-repo
+npx membridge convert --from claude-code --to cursor --input ./my-repo --dry-run
+```
+
+Until the package is published to npm, install from GitHub:
+
+```bash
+npx github:SyedMuhammedBilal/memory-bridge lint .
 ```
 
 Or install globally:
 
 ```bash
 npm install -g --install-links github:SyedMuhammedBilal/memory-bridge
-memory-bridge list-adapters
+membridge list-adapters
 ```
 
-`--install-links` copies the GitHub checkout into the global prefix. npm 10 and 11 otherwise symlink that checkout to a temporary clone and the `memory-bridge` binary disappears. npm 12 disables git installs by default, so add `--allow-git=all` (and keep `--install-links` if you want the same copy behavior).
+`--install-links` copies the GitHub checkout into the global prefix. npm 10 and 11 otherwise symlink that checkout to a temporary clone and the `membridge` binary disappears. npm 12 disables git installs by default, so add `--allow-git=all` (and keep `--install-links` if you want the same copy behavior).
 
-The `memory-bridge` name on the npm registry belongs to a different package, so always invoke this CLI as `npx github:SyedMuhammedBilal/memory-bridge` or as the globally installed `memory-bridge` binary. On npm 12, prefix GitHub `npx` commands with `--allow-git=all`.
+The unscoped `memory-bridge` name on the npm registry belongs to a different package. Use `npx membridge` after publish, `npx github:SyedMuhammedBilal/memory-bridge` as the direct GitHub alternative, or the globally installed `membridge` / `memory-bridge` binaries from this repository. On npm 12, prefix GitHub `npx` commands with `--allow-git=all`.
 
-Against this repository’s samples, after a global install:
+Against this repository’s samples:
 
 ```bash
-memory-bridge list-adapters
-memory-bridge detect examples/claude-code
-memory-bridge inspect examples/grok-bot
-memory-bridge lint examples/grok-bot --from grok-bot
-memory-bridge diff --left examples/grok-bot --right examples/markdown --left-from grok-bot --right-from markdown
-memory-bridge convert --from grok-bot --to codex --input examples/grok-bot --dry-run
-memory-bridge sync --source examples/grok-bot --target /tmp/harborlight-md --from grok-bot --to markdown --dry-run
+npx membridge list-adapters
+npx membridge detect examples/claude-code
+npx membridge inspect examples/grok-bot
+npx membridge lint examples/grok-bot --from grok-bot
+npx membridge lint . --json
+npx membridge diff --left examples/grok-bot --right examples/markdown --left-from grok-bot --right-from markdown
+npx membridge convert --from grok-bot --to copilot --input examples/grok-bot --dry-run
+npx membridge sync --source examples/grok-bot --target /tmp/harborlight-md --from grok-bot --to markdown --dry-run
 ```
 
 Write converted files to a new directory:
 
 ```bash
-memory-bridge convert \
+npx membridge convert \
   --from claude-code \
   --to cursor \
   --input examples/claude-code \
@@ -298,6 +312,7 @@ The same facts convert to Cursor rules, Claude Code memory, portable Markdown, o
 | `claude-code` | `CLAUDE.md`, `CLAUDE.local.md`, `.claude/CLAUDE.md`, `.claude/rules/*.md`, `MEMORY.md`, topic files under `memory/` |
 | `cursor` | `.cursor/rules/*.mdc` with YAML frontmatter (`description`, `globs`, `alwaysApply`) and legacy `.cursorrules` |
 | `codex` | `AGENTS.md` / `AGENTS.override.md` with sectioned instructions and durable notes |
+| `copilot` | `.github/copilot-instructions.md` and path-scoped `.github/instructions/*.instructions.md` (`applyTo`, `description`) |
 | `grok-bot` | Grok Bot / BOS durable memory: `user_profile`, `behavior`, `world`, `workstream`, `(learned YYYY-MM-DD)` dates, entity headers |
 | `markdown` | Portable `MEMORY.md` and `memory/` or `memories/` folders |
 | `json` | Canonical memory-bridge IR (`schemaVersion: "1.0"`) |
@@ -313,10 +328,26 @@ Sample trees for every adapter live in [`examples/`](examples/).
 | `convert --from <adapter> --to <adapter> --input <path> [--output <path>] [--dry-run] [--force] [--json]` | Convert between any two adapters, including canonical `json` |
 | `diff --left <path> --right <path> [--left-from <adapter>] [--right-from <adapter>] [--json]` | Compare two memory sources: only-left, only-right, shared, and changed entries |
 | `sync --source <path> --target <path> [--from <adapter>] [--to <adapter>] [--strategy merge\|prefer-source\|prefer-target] [--dry-run] [--force] [--json]` | Sync durable memories from source into target with overwrite protection |
-| `lint <path> [--from <adapter>] [--stale-days <n>] [--strict] [--json]` | Audit duplicates, stale time-bound facts, contradictions, and vague or undated entries. Findings include source file/section. `--stale-days` must be a non-negative integer and is inclusive (`age >= n`). `--strict` exits 1 when any warning is reported. |
+| `lint <path> [--from <adapter>] [--stale-days <n>] [--strict] [--fix] [--dry-run] [--force] [--json] [--format text\|json\|github]` | Audit duplicates, stale time-bound facts, contradictions, and vague or undated entries. `--fix` collapses exact/near duplicates and strips placeholder noise; preview with `--dry-run`, write with `--force`. `--json` aliases `--format json`. `--format github` emits Actions annotations. |
 | `list-adapters` | List adapters and the file patterns they recognize |
 
 `--help` and `--version` are also supported. The process sets `process.exitCode` so piped output is not truncated.
+
+## GitHub Action
+
+Lint `CLAUDE.md`, `AGENTS.md`, `.cursor/rules/**`, and `.github/copilot-instructions.md` on every pull request:
+
+```yaml
+on: pull_request
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: SyedMuhammedBilal/memory-bridge@main
+```
+
+The composite action runs the committed `dist/cli.js` with `--format github`, so warnings show up as PR annotations. Inputs: `path` (default `.`), `strict` (default `true`), `stale-days`, and `from`.
 
 ## Add Your Tool in 15 Minutes
 

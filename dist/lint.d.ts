@@ -1,5 +1,5 @@
 import type { DetectMatch } from "./adapter.js";
-import type { MemoryDocument, MemorySource } from "./schema.js";
+import type { MemoryDocument, MemoryEntry, MemorySource } from "./schema.js";
 export type LintSeverity = "warn" | "info";
 export type LintCode = "duplicate" | "near-duplicate" | "stale-relative" | "stale-age" | "contradiction" | "empty" | "vague" | "undated";
 export interface LintFinding {
@@ -34,5 +34,18 @@ export declare function lintDocument(document: MemoryDocument, options?: {
     staleDays?: number;
 }): LintFinding[];
 export declare function formatLint(result: LintResult): string;
+export declare function loadLintMemory(inputPath: string, from?: string): Promise<{
+    adapters: string[];
+    path: string;
+    files: string[];
+    document: MemoryDocument;
+}>;
 export declare function selectLintAdapters(matches: DetectMatch[]): string[];
+export declare function isPlaceholderNoise(content: string): boolean;
+export declare function entriesContradict(left: MemoryEntry, right: MemoryEntry): boolean;
+export type LintFormat = "text" | "json" | "github";
+export declare function isLintFormat(value: string): value is LintFormat;
+export declare function formatLintGithub(result: LintResult): string;
+export declare function escapeGithubData(value: string): string;
+export declare function escapeGithubProperty(value: string): string;
 //# sourceMappingURL=lint.d.ts.map

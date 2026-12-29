@@ -1,13 +1,13 @@
 ---
 name: memory-bridge
-description: Convert, diff, sync, and lint durable AI agent memory and behavioral rules across Claude Code, Cursor, Codex, Grok Bot/BOS, and portable Markdown. Use when the user asks to migrate, sync, inspect, compare, audit, or convert CLAUDE.md, MEMORY.md, .cursor/rules, .cursorrules, AGENTS.md, or Grok Bot memory.
+description: Convert, diff, sync, and lint durable AI agent memory and behavioral rules across Claude Code, Cursor, Codex, GitHub Copilot, Grok Bot/BOS, and portable Markdown. Use when the user asks to migrate, sync, inspect, compare, audit, or convert CLAUDE.md, MEMORY.md, .cursor/rules, .cursorrules, AGENTS.md, .github/copilot-instructions.md, or Grok Bot memory.
 license: MIT
-compatibility: Requires Node.js 20+. Run the CLI with `npx github:SyedMuhammedBilal/memory-bridge`, a global `github:SyedMuhammedBilal/memory-bridge` install, or `node dist/cli.js` from a local checkout. The unscoped npm package named memory-bridge is a different tool.
+compatibility: Requires Node.js 20+. Run the CLI with `npx membridge`, `npx skills add SyedMuhammedBilal/memory-bridge`, `npx github:SyedMuhammedBilal/memory-bridge`, a global install, or `node dist/cli.js` from a local checkout. The unscoped npm package named memory-bridge is a different tool.
 ---
 
 # memory-bridge
 
-Use this skill to inspect, compare, sync, lint, or convert durable memory and rules between agent ecosystems. Prefer `npx github:SyedMuhammedBilal/memory-bridge`, the globally installed `memory-bridge` binary, or the local CLI in this repository. Do not invent a new memory format when an adapter already exists.
+Use this skill to inspect, compare, sync, lint, or convert durable memory and rules between agent ecosystems. Prefer `npx membridge lint .`, `npx skills add SyedMuhammedBilal/memory-bridge`, the globally installed `membridge` binary, or the local CLI in this repository. `npx github:SyedMuhammedBilal/memory-bridge` remains the direct GitHub alternative. Do not invent a new memory format when an adapter already exists.
 
 ## When to use
 
@@ -19,16 +19,24 @@ Use this skill to inspect, compare, sync, lint, or convert durable memory and ru
 
 ## Setup
 
-Requires Node.js 20+. Always invoke this CLI from GitHub or from a local checkout. The unscoped npm package named memory-bridge is unrelated.
+Requires Node.js 20+. Prefer `npx membridge`. The unscoped npm package named memory-bridge is unrelated.
 
 Without a clone:
 
 ```bash
-npx github:SyedMuhammedBilal/memory-bridge --help
-npx github:SyedMuhammedBilal/memory-bridge list-adapters
+npx skills add SyedMuhammedBilal/memory-bridge
+npx membridge lint .
+npx membridge --help
+npx membridge list-adapters
 ```
 
-On npm 12, add `--allow-git=all` to those `npx` commands. For a global install, use `npm install -g --install-links github:SyedMuhammedBilal/memory-bridge`.
+Direct GitHub alternative:
+
+```bash
+npx github:SyedMuhammedBilal/memory-bridge lint .
+```
+
+On npm 12, add `--allow-git=all` to GitHub `npx` commands. For a global install, use `npm install -g --install-links github:SyedMuhammedBilal/memory-bridge`.
 
 From a local checkout, `npm install` runs `prepare` and compiles `dist/cli.js`:
 
@@ -41,34 +49,60 @@ If `dist/cli.js` is missing, run `npm install` or `npm run build` first. Do not 
 
 ## Workflow
 
-In the commands below, `memory-bridge` means `npx github:SyedMuhammedBilal/memory-bridge`, the globally installed binary, or `node dist/cli.js` from a built checkout.
+In the commands below, `membridge` means `npx membridge`, `npx github:SyedMuhammedBilal/memory-bridge`, the globally installed binary, or `node dist/cli.js` from a built checkout.
 
 1. Detect formats in the source path:
 
 ```bash
-memory-bridge detect <path>
+membridge detect <path>
 ```
 
 2. Inspect entries, categories, dates, and duplicates:
 
 ```bash
-memory-bridge inspect <path> --from <adapter>
+membridge inspect <path> --from <adapter>
 ```
 
-3. Audit a memory file before migrating it:
+3. Run the 2-stage semantic audit before migrating:
+
+Stage 1 — deterministic CLI lint (duplicates, stale dates, direct negations, multi-tool conflicts):
 
 ```bash
-memory-bridge lint <path> --from <adapter>
-memory-bridge lint <path> --stale-days 90 --json
-memory-bridge lint <path> --strict
+membridge lint . --json
+membridge lint <path> --from <adapter>
+membridge lint <path> --stale-days 90 --json
+membridge lint <path> --strict
 ```
 
 `--stale-days` must be a non-negative integer; invalid or missing values exit 1. The stale check is inclusive (`age >= --stale-days`). `--strict` exits 1 when lint reports warnings. Findings include the source file and section. If `--from` is omitted and the directory has more than one tool format, lint reads all of them.
 
+Optional deterministic cleanup (duplicates and placeholder noise only):
+
+```bash
+membridge lint . --fix --dry-run --json
+membridge lint . --fix --force
+```
+
+`--fix` keeps the earliest `(learned YYYY-MM-DD)` date, preserves original `<!-- mb-source {...} -->` provenance comments, and does not drop unique facts or guess on contradictions. Preview with `--dry-run`. Writing requires `--force`.
+
+Stage 2 — host-agent semantic review. Feed the canonical IR into the current coding agent (Claude Code, Cursor, Codex, Copilot, Grok Bot/BOS). Do not call an extra LLM API from the CLI.
+
+```bash
+membridge inspect . --json
+membridge lint . --json
+```
+
+Ask the host agent to apply this rubric to the IR and Stage 1 findings:
+
+- Flag workflow policies that conflict even when the wording is not a direct negation.
+- Flag architecture decisions that later entries obsolete.
+- Flag milestones or workstream facts that are stale relative to newer dated entries.
+- Keep unique user facts. Do not invent replacements for contradictions; report both sides and ask the user.
+
 4. Compare two memory sources:
 
 ```bash
-memory-bridge diff --left <path> --right <path> --left-from <adapter> --right-from <adapter>
+membridge diff --left <path> --right <path> --left-from <adapter> --right-from <adapter>
 ```
 
 `--left-from` and `--right-from` can be omitted when detection has a single clear winner.
@@ -76,15 +110,15 @@ memory-bridge diff --left <path> --right <path> --left-from <adapter> --right-fr
 5. Preview a conversion or sync. Always dry-run before writing:
 
 ```bash
-memory-bridge convert --from <adapter> --to <adapter> --input <path> --dry-run
-memory-bridge sync --source <path> --target <path> --from <adapter> --to <adapter> --dry-run
+membridge convert --from <adapter> --to <adapter> --input <path> --dry-run
+membridge sync --source <path> --target <path> --from <adapter> --to <adapter> --dry-run
 ```
 
 6. Write output only after the preview looks right. The CLI refuses to overwrite existing files unless `--force` is passed:
 
 ```bash
-memory-bridge convert --from <adapter> --to <adapter> --input <path> --output <path>
-memory-bridge sync --source <path> --target <path> --strategy merge --force
+membridge convert --from <adapter> --to <adapter> --input <path> --output <path>
+membridge sync --source <path> --target <path> --strategy merge --force
 ```
 
 Sync strategies:
@@ -101,12 +135,13 @@ Sync strategies:
 | --- | --- |
 | `claude-code` | `CLAUDE.md`, `.claude/rules/*.md`, `MEMORY.md`, topic memory files |
 | `cursor` | `.cursor/rules/*.mdc` (keeps `description`, `globs`, `alwaysApply`) and `.cursorrules` |
+| `copilot` | `.github/copilot-instructions.md` and `.github/instructions/*.instructions.md` (keeps `applyTo`, `description`) |
 | `codex` | `AGENTS.md` sectioned instructions and durable notes |
 | `grok-bot` | Grok Bot / BOS memory: `user_profile`, `behavior`, `world`, `workstream`, `(learned YYYY-MM-DD)`, entity headers |
 | `markdown` | Portable `MEMORY.md` and markdown memory folders |
 | `json` | Canonical intermediate representation |
 
-Run `memory-bridge list-adapters` for the current registry.
+Run `membridge list-adapters` for the current registry.
 
 ## Safety
 
@@ -117,7 +152,7 @@ Run `memory-bridge list-adapters` for the current registry.
 - Keep original `source.adapter`, `source.path`, and `source.section` across conversions. Adapters store that provenance in HTML comments and restore it on read.
 - If detection is ambiguous, run `inspect` or pass `--from` / `--left-from` / `--right-from` / `--to`.
 - Do not delete the source memory files.
-- Treat `lint` findings as review items. Do not silently drop entries unless the user asks.
+- Treat `lint` findings as review items. `lint --fix` may collapse exact/near duplicates and strip placeholder noise; do not silently drop other entries unless the user asks.
 
 ## Canonical document
 
