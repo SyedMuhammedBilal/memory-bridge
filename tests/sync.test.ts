@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
+import path from "node:path";
 import { describe, it } from "node:test";
+import { convertMemory } from "../src/convert.js";
 import { createEntry } from "../src/normalize.js";
 import { SCHEMA_VERSION } from "../src/schema.js";
-import { mergeDocuments } from "../src/sync.js";
+import { mergeDocuments, syncMemory } from "../src/sync.js";
+import { repoRoot, tempDir, writeTree } from "./helpers.js";
 
 const source = {
   schemaVersion: SCHEMA_VERSION,
@@ -78,5 +81,36 @@ describe("sync merge strategies", () => {
       false,
     );
     assert.ok(result.conflictsResolved >= 1);
+  });
+
+  it("preserves original provenance when syncing into another format", async () => {
+    const converted = await convertMemory({
+      from: "grok-bot",
+      to: "codex",
+      input: path.join(repoRoot, "examples/grok-bot"),
+    });
+    const dir = await tempDir();
+    const source = path.join(dir, "source");
+    const target = path.join(dir, "target");
+    const files: Record<string, string> = {};
+    for (const file of converted.files) files[file.relativePath] = file.content;
+    await writeTree(source, files);
+
+    const result = await syncMemory({
+      source,
+      target,
+      from: "codex",
+      to: "claude-code",
+    });
+    const person = result.document.entries.find(
+      (entry) => entry.entity?.name === "Priya Shah",
+    );
+    assert.equal(person?.source?.adapter, "grok-bot");
+    assert.equal(person?.source?.path, "memory.md");
+    const topic = result.files.find((file) =>
+      file.content.includes("Priya Shah owns the billing ledger"),
+    );
+    assert.match(topic?.content ?? "", /mb-source/);
+    assert.match(topic?.content ?? "", /"adapter":"grok-bot"/);
   });
 });

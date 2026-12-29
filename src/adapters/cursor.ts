@@ -1,5 +1,4 @@
 import type { CollectedFile, MemoryAdapter } from "../adapter.js";
-import { formatLearnedPrefix } from "../markdown.js";
 import { parseMarkdownFile, documentFromEntries } from "../parse-helpers.js";
 import {
   basenamePosix,
@@ -7,6 +6,7 @@ import {
   normalizeRelative,
   slugify,
 } from "../paths.js";
+import { formatEntryLine } from "../render.js";
 import type { MemoryCategory, MemoryEntry } from "../schema.js";
 import {
   splitFrontmatter,
@@ -23,6 +23,14 @@ const FILE_PATTERNS = [
   "*.mdc",
   "**/*.mdc",
 ];
+
+const CATEGORY_HEADINGS: Record<MemoryCategory, string> = {
+  profile: "Profile",
+  behavior: "Behavior",
+  world: "World",
+  workstream: "Workstream",
+  note: "Notes",
+};
 
 export const cursorAdapter: MemoryAdapter = {
   name: "cursor",
@@ -64,14 +72,16 @@ export const cursorAdapter: MemoryAdapter = {
     const always = document.entries.filter((entry) => isAlwaysApply(entry));
     const scoped = document.entries.filter((entry) => !isAlwaysApply(entry));
 
-    files.push({
-      relativePath: ".cursor/rules/memory-bridge.mdc",
-      content: renderRuleFile({
-        description: "Durable profile and behavior converted by memory-bridge",
-        alwaysApply: true,
-        entries: always,
-      }),
-    });
+    if (always.length > 0) {
+      files.push({
+        relativePath: ".cursor/rules/memory-bridge.mdc",
+        content: renderRuleFile({
+          description: "Durable always-apply rules converted by memory-bridge",
+          alwaysApply: true,
+          entries: always,
+        }),
+      });
+    }
 
     const groups = groupScoped(scoped);
     for (const group of groups) {
@@ -81,10 +91,16 @@ export const cursorAdapter: MemoryAdapter = {
       });
     }
 
-    files.push({
-      relativePath: ".cursorrules",
-      content: renderLegacy(always),
-    });
+    if (files.length === 0) {
+      files.push({
+        relativePath: ".cursor/rules/memory-bridge.mdc",
+        content: renderRuleFile({
+          description: "Durable always-apply rules converted by memory-bridge",
+          alwaysApply: true,
+          entries: [],
+        }),
+      });
+    }
 
     return { files };
   },
@@ -102,7 +118,7 @@ function parseCursorFile(file: CollectedFile): MemoryEntry[] {
   const base = basenamePosix(file.relativePath).toLowerCase();
   if (base === ".cursorrules" || base === "cursorrules") {
     return parseMarkdownFile({
-      file: { ...file, content: file.content },
+      file,
       adapter: "cursor",
       fallbackCategory: "behavior",
       extraTags: ["cursor:alwaysApply", "cursor:legacy"],
@@ -110,11 +126,11 @@ function parseCursorFile(file: CollectedFile): MemoryEntry[] {
     });
   }
 
-  const { data, body } = splitFrontmatter(file.content);
+  const { data } = splitFrontmatter(file.content);
   const tags = cursorTags(data);
   const description = yamlString(data, "description");
   return parseMarkdownFile({
-    file: { ...file, content: body },
+    file,
     adapter: "cursor",
     fallbackCategory: categoryFromRule(file.relativePath, description, tags),
     extraTags: tags,
@@ -132,6 +148,8 @@ function cursorTags(data: Record<string, unknown>): string[] {
   for (const glob of yamlStringList(data, "globs")) {
     tags.push(`cursor:glob:${glob}`);
   }
+  const modified = yamlString(data, "modified") ?? yamlString(data, "date");
+  if (modified) tags.push(`cursor:modified:${modified}`);
   return tags;
 }
 
@@ -140,11 +158,26 @@ function categoryFromRule(
   description: string | undefined,
   tags: string[],
 ): MemoryCategory {
-  const haystack = `${relativePath} ${description ?? ""} ${tags.join(" ")}`.toLowerCase();
-  if (/(profile|preference|user)/.test(haystack)) return "profile";
-  if (/(world|project|people|context)/.test(haystack)) return "world";
-  if (/(workstream|status|todo)/.test(haystack)) return "workstream";
-  if (/(note|memory)/.test(haystack)) return "note";
+  const fileHint = relativePath.toLowerCase();
+  if (/(^|[/_-])profile([/_-]|$)/.test(fileHint)) return "profile";
+  if (/(^|[/_-])(world|project|people)([/_-]|$)/.test(fileHint)) return "world";
+  if (/(^|[/_-])(workstream|status|todo)([/_-]|$)/.test(fileHint)) {
+    return "workstream";
+  }
+  if (/(^|[/_-])(note|notes)([/_-]|$)/.test(fileHint)) return "note";
+
+  const generated = /converted by memory-bridge/i.test(description ?? "");
+  if (!generated) {
+    const haystack = `${description ?? ""} ${tags.join(" ")}`.toLowerCase();
+    if (/(^|[^a-z])(profile|preference)([^a-z]|$)/.test(haystack)) return "profile";
+    if (/(^|[^a-z])(world|project|people|context)([^a-z]|$)/.test(haystack)) {
+      return "world";
+    }
+    if (/(^|[^a-z])(workstream|status|todo)([^a-z]|$)/.test(haystack)) {
+      return "workstream";
+    }
+    if (/(^|[^a-z])(note|memory)([^a-z]|$)/.test(haystack)) return "note";
+  }
   return "behavior";
 }
 
@@ -224,33 +257,66 @@ function renderRuleFile(group: {
   if (group.globs && group.globs.length > 0) {
     lines.push(`globs: ${group.globs.join(", ")}`);
   }
-  lines.push(`alwaysApply: ${group.alwaysApply}`, "---", "");
+  lines.push(`alwaysApply: ${group.alwaysApply}`);
+  const modified = sharedLearnedAt(group.entries);
+  if (modified) lines.push(`modified: ${modified}`);
+  lines.push("---", "");
   if (group.entries.length === 0) {
     lines.push("- No converted entries in this rule.", "");
     return `${lines.join("\n")}\n`;
   }
-  for (const entry of group.entries) {
-    const entity = entry.entity
-      ? `[${entry.entity.kind}: ${entry.entity.name}] `
-      : "";
-    lines.push(
-      `- ${formatLearnedPrefix(entry.learnedAt)}${entity}${entry.content}`,
-    );
+
+  const categories = uniqueCategories(group.entries);
+  if (categories.length > 1 || group.alwaysApply) {
+    for (const category of categories) {
+      const bucket = group.entries.filter((entry) => entry.category === category);
+      if (bucket.length === 0) continue;
+      lines.push(`## ${CATEGORY_HEADINGS[category]}`, "");
+      writeEntries(lines, bucket);
+      lines.push("");
+    }
+    return `${lines.join("\n")}\n`;
   }
+
+  writeEntries(lines, group.entries);
   lines.push("");
   return `${lines.join("\n")}\n`;
 }
 
-function renderLegacy(entries: MemoryEntry[]): string {
-  const lines = [
-    "# Cursor rules converted by memory-bridge",
-    "",
-  ];
+function writeEntries(lines: string[], entries: MemoryEntry[]): void {
+  let currentEntity = "";
   for (const entry of entries) {
-    lines.push(`- ${formatLearnedPrefix(entry.learnedAt)}${entry.content}`);
+    const entityLabel = entry.entity
+      ? `${entry.entity.kind}: ${entry.entity.name}`
+      : "";
+    if (entityLabel && entityLabel !== currentEntity) {
+      if (currentEntity !== "") lines.push("");
+      lines.push(`### ${entityLabel}`, "");
+      currentEntity = entityLabel;
+    }
+    if (!entityLabel && currentEntity !== "") currentEntity = "";
+    lines.push(formatEntryLine(entry, { entityPrefix: true }));
   }
-  lines.push("");
-  return lines.join("\n");
+}
+
+function uniqueCategories(entries: MemoryEntry[]): MemoryCategory[] {
+  const order: MemoryCategory[] = [
+    "profile",
+    "behavior",
+    "world",
+    "workstream",
+    "note",
+  ];
+  return order.filter((category) =>
+    entries.some((entry) => entry.category === category),
+  );
+}
+
+function sharedLearnedAt(entries: MemoryEntry[]): string | undefined {
+  const dates = [
+    ...new Set(entries.map((entry) => entry.learnedAt).filter(Boolean)),
+  ];
+  return dates.length === 1 ? dates[0] : undefined;
 }
 
 function titleCase(value: string): string {

@@ -75,4 +75,46 @@ describe("claude-code adapter", () => {
     assert.match(claude?.content ?? "", /## Behavior/);
     assert.match(claude?.content ?? "", /learned 2026-03-12/);
   });
+
+  it("does not parse MEMORY.md index lines or source comments as entries", () => {
+    const document = claudeCodeAdapter.parse(
+      context([
+        file("CLAUDE.md", claudeMd),
+        file(
+          "MEMORY.md",
+          `# Memory
+
+Index of durable memories converted by memory-bridge.
+
+- [User role](memory/user_role.md)
+`,
+        ),
+        file(
+          "memory/user_role.md",
+          `---
+name: user-role
+modified: 2026-03-12T18:04:00.000Z
+---
+
+# User role
+
+The maintainer is a staff engineer. <!-- mb-source {"adapter":"grok-bot","path":"memory.md","section":"user_profile"} -->
+`,
+        ),
+      ]),
+    );
+    assert.equal(
+      document.entries.some((entry) => entry.source?.path === "MEMORY.md"),
+      false,
+    );
+    assert.equal(
+      document.entries.some((entry) => entry.content.includes("mb-source")),
+      false,
+    );
+    const topic = document.entries.find((entry) =>
+      entry.content.includes("staff engineer"),
+    );
+    assert.equal(topic?.source?.adapter, "grok-bot");
+    assert.equal(topic?.source?.path, "memory.md");
+  });
 });

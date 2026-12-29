@@ -27,12 +27,18 @@ Usage:
   memory-bridge convert --from <adapter> --to <adapter> --input <path> [--output <path>] [--dry-run] [--force] [--json]
   memory-bridge diff --left <path> --right <path> [--left-from <adapter>] [--right-from <adapter>] [--json]
   memory-bridge sync --source <path> --target <path> [--from <adapter>] [--to <adapter>] [--strategy merge|prefer-source|prefer-target] [--dry-run] [--force] [--json]
-  memory-bridge lint <path> [--from <adapter>] [--stale-days <n>] [--json]
+  memory-bridge lint <path> [--from <adapter>] [--stale-days <n>] [--strict] [--json]
   memory-bridge list-adapters
   memory-bridge --help
   memory-bridge --version
 
 Adapters: json, claude-code, cursor, codex, grok-bot, markdown
+
+lint notes:
+  Findings include each entry's source file and section.
+  If --from is omitted and several tool formats are present (for example CLAUDE.md and AGENTS.md), lint reads all of them.
+  --stale-days must be a non-negative integer. An entry is stale when its age is greater than or equal to that value.
+  --strict exits 1 when lint reports any warning. Info findings do not change the exit code.
 `;
 
 async function main(): Promise<void> {
@@ -267,16 +273,19 @@ async function runSync(parsed: ParsedArgs): Promise<void> {
 async function runLint(parsed: ParsedArgs): Promise<void> {
   const target = parsed.positionals[0];
   if (!target) throw new Error("lint requires a <path>.");
-  const staleDays = parseStaleDays(stringFlag(parsed, "stale-days"));
+  const staleDays = parseStaleDays(parsed);
   const result = await lintPath(target, {
     from: stringFlag(parsed, "from"),
     staleDays,
   });
   if (parsed.flags.json) {
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
-    return;
+  } else {
+    process.stdout.write(formatLint(result));
   }
-  process.stdout.write(formatLint(result));
+  if (parsed.flags.strict && result.counts.warn > 0) {
+    process.exitCode = 1;
+  }
 }
 
 function runListAdapters(parsed: ParsedArgs): void {
@@ -319,7 +328,7 @@ function parseArgs(argv: string[]): ParsedArgs {
         continue;
       }
       const next = argv[i + 1];
-      if (next && !next.startsWith("-") && takesValue(body)) {
+      if (next && takesValue(body) && isFlagValue(body, next)) {
         flags[body] = next;
         i += 1;
         continue;
@@ -362,14 +371,23 @@ function takesValue(flag: string): boolean {
   ].includes(flag);
 }
 
+function isFlagValue(flag: string, next: string): boolean {
+  if (!next.startsWith("-")) return true;
+  return flag === "stale-days" && /^-?\d+(\.\d+)?$/.test(next);
+}
+
 function stringFlag(parsed: ParsedArgs, name: string): string | undefined {
   const value = parsed.flags[name];
   return typeof value === "string" ? value : undefined;
 }
 
-function parseStaleDays(value: string | undefined): number | undefined {
-  if (value === undefined) return undefined;
-  if (!/^\d+$/.test(value)) {
+function parseStaleDays(parsed: ParsedArgs): number | undefined {
+  if (!("stale-days" in parsed.flags)) return undefined;
+  const value = parsed.flags["stale-days"];
+  if (value === true || value === undefined || value === "") {
+    throw new Error("--stale-days requires a non-negative integer value.");
+  }
+  if (typeof value !== "string" || !/^\d+$/.test(value)) {
     throw new Error("--stale-days must be a non-negative integer.");
   }
   return Number(value);

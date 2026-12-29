@@ -60,7 +60,10 @@ memory-bridge inspect <path> --from <adapter>
 ```bash
 memory-bridge lint <path> --from <adapter>
 memory-bridge lint <path> --stale-days 90 --json
+memory-bridge lint <path> --strict
 ```
+
+`--stale-days` must be a non-negative integer; invalid or missing values exit 1. The stale check is inclusive (`age >= --stale-days`). `--strict` exits 1 when lint reports warnings. Findings include the source file and section. If `--from` is omitted and the directory has more than one tool format, lint reads all of them.
 
 4. Compare two memory sources:
 
@@ -111,6 +114,7 @@ Run `memory-bridge list-adapters` for the current registry.
 - Prefer `--dry-run` and show the preview.
 - Keep `(learned YYYY-MM-DD)` dates when the source has them.
 - Keep categories (`profile`, `behavior`, `world`, `workstream`, `note`) instead of flattening everything into generic notes.
+- Keep original `source.adapter`, `source.path`, and `source.section` across conversions. Adapters store that provenance in HTML comments and restore it on read.
 - If detection is ambiguous, run `inspect` or pass `--from` / `--left-from` / `--right-from` / `--to`.
 - Do not delete the source memory files.
 - Treat `lint` findings as review items. Do not silently drop entries unless the user asks.

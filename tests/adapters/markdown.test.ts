@@ -40,7 +40,17 @@ describe("markdown adapter", () => {
     const paths = rendered.files.map((item) => item.relativePath);
     assert.ok(paths.includes("MEMORY.md"));
     assert.ok(paths.includes("memory/profile.md"));
-    assert.match(rendered.files[0]?.content ?? "", /## Profile/);
-    assert.match(rendered.files[0]?.content ?? "", /\(learned 2026-03-12\)/);
+    assert.match(rendered.files[0]?.content ?? "", /memory\/profile\.md/);
+    const profile = rendered.files.find((item) => item.relativePath === "memory/profile.md");
+    assert.match(profile?.content ?? "", /\(learned 2026-03-12\)/);
+  });
+
+  it("does not double-count MEMORY.md index entries when category files exist", () => {
+    const document = markdownAdapter.parse(context([file("MEMORY.md", memory)]));
+    const rendered = markdownAdapter.render(document);
+    const roundTrip = markdownAdapter.parse(
+      context(rendered.files.map((item) => file(item.relativePath, item.content))),
+    );
+    assert.equal(roundTrip.entries.length, document.entries.length);
   });
 });

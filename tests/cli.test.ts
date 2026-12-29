@@ -174,6 +174,75 @@ describe("CLI subprocess", () => {
     assert.match(result.stdout, /diff --left/);
     assert.match(result.stdout, /sync --source/);
     assert.match(result.stdout, /lint <path>/);
+    assert.match(result.stdout, /--strict/);
+    assert.match(result.stdout, /--stale-days/);
+  });
+
+  it("rejects missing, non-numeric, and negative --stale-days values", async () => {
+    const missing = await runCli([
+      "lint",
+      "examples/grok-bot",
+      "--from",
+      "grok-bot",
+      "--stale-days",
+    ]);
+    assert.equal(missing.code, 1);
+    assert.match(missing.stderr, /--stale-days/);
+
+    const invalid = await runCli([
+      "lint",
+      "examples/grok-bot",
+      "--from",
+      "grok-bot",
+      "--stale-days",
+      "soon",
+    ]);
+    assert.equal(invalid.code, 1);
+    assert.match(invalid.stderr, /--stale-days/);
+
+    const negative = await runCli([
+      "lint",
+      "examples/grok-bot",
+      "--from",
+      "grok-bot",
+      "--stale-days",
+      "-1",
+    ]);
+    assert.equal(negative.code, 1);
+    assert.match(negative.stderr, /--stale-days/);
+  });
+
+  it("exits 1 on warnings when --strict is set", async () => {
+    const dir = await tempDir();
+    await writeTree(dir, {
+      "MEMORY.md": `# Memory
+
+## Behavior
+
+- Always run npm test before opening a pull request.
+- Always run npm test before opening a pull request.
+`,
+    });
+    const relaxed = await runCli(["lint", dir, "--from", "markdown"]);
+    assert.equal(relaxed.code, 0);
+    const strict = await runCli(["lint", dir, "--from", "markdown", "--strict"]);
+    assert.equal(strict.code, 1);
+    assert.match(strict.stdout, /duplicate/);
+  });
+
+  it("includes source locations in lint findings", async () => {
+    const result = await runCli([
+      "lint",
+      "examples/grok-bot",
+      "--from",
+      "grok-bot",
+      "--json",
+    ]);
+    assert.equal(result.code, 0);
+    const parsed = JSON.parse(result.stdout) as {
+      findings: Array<{ source?: { path?: string }; sources?: unknown[] }>;
+    };
+    assert.ok(parsed.findings.some((finding) => finding.source?.path === "memory.md"));
   });
 
   it("diffs two example trees", async () => {
@@ -301,9 +370,12 @@ describe("CLI subprocess", () => {
       "--force",
     ]);
     assert.equal(forced.code, 0);
-    const after = await readFile(path.join(target, "MEMORY.md"), "utf8");
-    assert.match(after, /named exports/);
-    assert.match(after, /Los_Angeles/);
+    const afterIndex = await readFile(path.join(target, "MEMORY.md"), "utf8");
+    const afterBehavior = await readFile(path.join(target, "memory/behavior.md"), "utf8");
+    const afterProfile = await readFile(path.join(target, "memory/profile.md"), "utf8");
+    assert.match(afterIndex, /memory\/behavior\.md/);
+    assert.match(afterBehavior, /named exports/);
+    assert.match(afterProfile, /Los_Angeles/);
   });
 
   it("creates a missing sync target when --to is provided", async () => {

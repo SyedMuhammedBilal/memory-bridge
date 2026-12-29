@@ -1,6 +1,6 @@
-import { formatLearnedPrefix } from "../markdown.js";
 import { parseMarkdownFile, documentFromEntries } from "../parse-helpers.js";
 import { basenamePosix, normalizeRelative } from "../paths.js";
+import { formatEntryLine } from "../render.js";
 const FILE_PATTERNS = [
     "AGENTS.md",
     "AGENTS.override.md",
@@ -76,7 +76,7 @@ export const codexAdapter = {
                 }
                 if (!entityLabel)
                     currentEntity = "";
-                lines.push(`- ${formatLearnedPrefix(entry.learnedAt)}${entry.content}`);
+                lines.push(formatEntryLine(entry));
             }
             lines.push("");
         }

@@ -1,7 +1,7 @@
-import { formatLearnedPrefix } from "../markdown.js";
 import { createEntry } from "../normalize.js";
 import { parseMarkdownFile, documentFromEntries } from "../parse-helpers.js";
 import { basenamePosix, matchesAnyPattern, normalizeRelative, slugify, } from "../paths.js";
+import { formatEntryLine } from "../render.js";
 import { splitFrontmatter, yamlStringList } from "../yaml.js";
 const FILE_PATTERNS = [
     "CLAUDE.md",
@@ -55,9 +55,10 @@ export const claudeCodeAdapter = {
         if (files.length === 0) {
             throw new Error("No Claude Code memory files found.");
         }
+        const hasTopicFiles = files.some((file) => isTopicMemoryFile(file.relativePath));
         const entries = [];
         for (const file of files) {
-            entries.push(...parseClaudeFile(file));
+            entries.push(...parseClaudeFile(file, hasTopicFiles));
         }
         return documentFromEntries(entries);
     },
@@ -108,6 +109,14 @@ function isMemoryPath(relativePath) {
     }
     return false;
 }
+function isTopicMemoryFile(relativePath) {
+    const relative = normalizeRelative(relativePath).toLowerCase();
+    const base = basenamePosix(relative);
+    if (base === "memory.md")
+        return false;
+    return ((relative.includes("/memory/") || relative.startsWith("memory/")) &&
+        relative.endsWith(".md"));
+}
 function looksLikeClaudeMemory(files) {
     return files.some((file) => {
         const { data, body } = splitFrontmatter(file.content);
@@ -116,7 +125,7 @@ function looksLikeClaudeMemory(files) {
         return /\[[^\]]+\]\([^)]+\.md\)/.test(body);
     });
 }
-function parseClaudeFile(file) {
+function parseClaudeFile(file, hasTopicFiles) {
     const relative = normalizeRelative(file.relativePath);
     const base = basenamePosix(relative).toLowerCase();
     const { data } = splitFrontmatter(file.content);
@@ -139,6 +148,8 @@ function parseClaudeFile(file) {
         });
     }
     if (base === "memory.md") {
+        if (hasTopicFiles)
+            return [];
         return parseMemoryIndex(file);
     }
     return parseMarkdownFile({
@@ -155,21 +166,23 @@ function parseMemoryIndex(file) {
         adapter: "claude-code",
         fallbackCategory: "note",
     });
-    return entries.map((entry) => {
+    return entries.flatMap((entry) => {
         const link = entry.content.match(/^\[([^\]]+)\]\(([^)]+)\)\s*(?:[—:-]\s*)?(.*)$/);
         if (!link)
-            return entry;
+            return [entry];
         const title = link[1]?.trim() ?? "";
         const rest = (link[3] ?? "").trim();
         const content = rest === "" ? title : `${title}: ${rest}`;
-        return createEntry({
-            category: entry.category,
-            content,
-            learnedAt: entry.learnedAt,
-            source: entry.source,
-            tags: [...(entry.tags ?? []), `topic:${link[2]}`],
-            entity: entry.entity,
-        });
+        return [
+            createEntry({
+                category: entry.category,
+                content,
+                learnedAt: entry.learnedAt,
+                source: entry.source,
+                tags: [...(entry.tags ?? []), `topic:${link[2]}`],
+                entity: entry.entity,
+            }),
+        ];
     });
 }
 function categoryFromTopicName(filename) {
@@ -194,7 +207,7 @@ function renderClaudeMd(profile, behavior) {
     if (profile.length > 0) {
         lines.push("## Profile", "");
         for (const entry of profile) {
-            lines.push(`- ${formatLearnedPrefix(entry.learnedAt)}${entry.content}`);
+            lines.push(formatEntryLine(entry, { entityPrefix: true }));
         }
         lines.push("");
     }
@@ -204,7 +217,7 @@ function renderClaudeMd(profile, behavior) {
     }
     else {
         for (const entry of behavior) {
-            lines.push(`- ${formatLearnedPrefix(entry.learnedAt)}${entry.content}`);
+            lines.push(formatEntryLine(entry, { entityPrefix: true }));
         }
         lines.push("");
     }
@@ -226,7 +239,7 @@ function renderMemoryIndex(memories) {
         const label = entry.entity
             ? `${entry.entity.kind} ${entry.entity.name}`
             : entry.category;
-        lines.push(`- [${label}](memory/${file}) — ${formatLearnedPrefix(entry.learnedAt)}${entry.content}`);
+        lines.push(`- [${label}](memory/${file})`);
     }
     lines.push("");
     return lines.join("\n");
@@ -240,11 +253,7 @@ function renderTopicFile(entry) {
     if (entry.learnedAt) {
         lines.push(`modified: ${entry.learnedAt}T00:00:00.000Z`);
     }
-    lines.push("---", "", `# ${entry.entity ? `${entry.entity.kind}: ${entry.entity.name}` : titleCase(entry.category)}`, "");
-    lines.push(`${formatLearnedPrefix(entry.learnedAt)}${entry.content}`, "");
-    if (entry.source) {
-        lines.push(`<!-- source: ${entry.source.adapter} ${entry.source.path}${entry.source.section ? ` # ${entry.source.section}` : ""} -->`, "");
-    }
+    lines.push("---", "", `# ${entry.entity ? `${entry.entity.kind}: ${entry.entity.name}` : titleCase(entry.category)}`, "", `${formatEntryLine(entry).replace(/^- /, "")}`, "");
     return lines.join("\n");
 }
 function topicFileName(entry) {
