@@ -1,15 +1,34 @@
-# memory-bridge
+<p align="center">
+  <img src="assets/banner.svg" alt="memory-bridge connects Claude Code, Cursor, Codex, Grok Bot, and Markdown memory" width="920" />
+</p>
 
-**Move durable agent memory and rules between Claude Code, Cursor, Codex, Grok Bot / BOS, and Markdown — without losing dates, categories, or provenance.**
+<p align="center">
+  <a href="https://github.com/SyedMuhammedBilal/memory-bridge/actions/workflows/ci.yml"><img src="https://github.com/SyedMuhammedBilal/memory-bridge/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
+  <img src="https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=nodedotjs&logoColor=white" alt="Node.js >= 20" />
+  <img src="https://img.shields.io/badge/runtime%20dependencies-0-blue.svg" alt="Runtime dependencies: 0" />
+  <img src="https://img.shields.io/badge/schema-IR%20v1.0-8A2BE2.svg" alt="Canonical IR v1.0" />
+</p>
 
-[![CI](https://github.com/SyedMuhammedBilal/memory-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/SyedMuhammedBilal/memory-bridge/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![Runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-0-blue.svg)](package.json)
+<p align="center">
+  <strong>Move durable agent memory and rules between Claude Code, Cursor, Codex, Grok Bot / BOS, and Markdown — without losing dates, categories, or provenance.</strong>
+</p>
 
-`memory-bridge` is an open-source **agent skill** (`SKILL.md`) and a lightweight TypeScript CLI. Drop the repo into your agent, or run the CLI from a local checkout, and convert memory files through a canonical intermediate format (`schemaVersion: "1.0"`).
+<p align="center">
+  <a href="#drop-in-agent-skill-skillmd">Agent Skill</a> ·
+  <a href="#cli-quick-start">Quick Start</a> ·
+  <a href="#cli-reference">CLI</a> ·
+  <a href="#supported-adapters">Adapters</a> ·
+  <a href="#good-first-prs">Good First PRs</a>
+</p>
 
-## Use as an Agent Skill (`SKILL.md`)
+<p align="center">
+  <img src="assets/demo.svg" alt="Terminal demo of memory-bridge detect, lint, diff, and convert" width="860" />
+</p>
+
+`memory-bridge` is an open-source **agent skill** (`SKILL.md`) and a lightweight TypeScript CLI. Drop the repo into your agent, or run the CLI from a local checkout, and convert, compare, sync, and lint memory files through a canonical intermediate format (`schemaVersion: "1.0"`).
+
+## Drop-In Agent Skill (`SKILL.md`)
 
 Clone this repository into the skills folder your agent already loads. Keep the whole checkout together: `SKILL.md` sits at the repo root and tells the agent to build and run the local CLI.
 
@@ -33,11 +52,15 @@ Then ask the agent:
 
 > Detect which memory formats exist in this repo and inspect them.
 
+> Lint the Grok Bot memory in `examples/grok-bot` and flag undated or stale facts.
+
+> Diff `examples/grok-bot` against `examples/markdown` and tell me what would be lost.
+
 > Convert the Claude Code memory in `examples/claude-code` to Grok Bot format. Dry-run first.
 
 > Sync `AGENTS.md` into Cursor rules. Preview the files, and do not overwrite anything unless I say so.
 
-`SKILL.md` instructs the agent to detect formats, dry-run conversions, preserve `(learned YYYY-MM-DD)` dates, and refuse to overwrite files unless you pass `--force`.
+`SKILL.md` instructs the agent to detect formats, lint and diff before migrating, dry-run conversions and syncs, preserve `(learned YYYY-MM-DD)` dates, and refuse to overwrite files unless you pass `--force`.
 
 ## Why `memory-bridge`?
 
@@ -63,11 +86,14 @@ flowchart LR
 
 Canonical entries keep `id`, `category` (`profile`, `behavior`, `world`, `workstream`, `note`), `content`, optional `learnedAt` (`YYYY-MM-DD`), optional `source` (`adapter`, `path`, `section`), optional `tags`, and optional `entity` (`kind`, `name`). Deduplication is deterministic: the same category, entity, and normalized content collapse to one entry, keeping the earliest date.
 
-## Quick Start (CLI)
+## CLI Quick Start
 
-Run the CLI from a local checkout. `memory-bridge` is not on the npm registry yet, so these commands use the compiled `dist/cli.js` in this repository. Requires Node.js 20+.
+Requires Node.js 20+. An npm publish is coming next; until then, run the CLI from a local checkout. After publish, the same commands will work as `npx memory-bridge …`.
 
 ```bash
+# Coming next, after the first npm publish:
+# npx memory-bridge detect examples/claude-code
+
 git clone https://github.com/SyedMuhammedBilal/memory-bridge.git
 cd memory-bridge
 npm install
@@ -76,7 +102,10 @@ npm run build
 node dist/cli.js list-adapters
 node dist/cli.js detect examples/claude-code
 node dist/cli.js inspect examples/grok-bot
+node dist/cli.js lint examples/grok-bot --from grok-bot
+node dist/cli.js diff --left examples/grok-bot --right examples/markdown --left-from grok-bot --right-from markdown
 node dist/cli.js convert --from grok-bot --to codex --input examples/grok-bot --dry-run
+node dist/cli.js sync --source examples/grok-bot --target /tmp/harborlight-md --from grok-bot --to markdown --dry-run
 ```
 
 Write converted files to a new directory:
@@ -89,11 +118,25 @@ node dist/cli.js convert \
   --output /tmp/harborlight-cursor
 ```
 
-The CLI refuses to overwrite existing files unless you pass `--force`. Use `--dry-run` to preview, and `--json` for machine-readable output. `--from` can be omitted on `inspect` and `convert` when detection has a single clear winner.
+The CLI refuses to overwrite existing files unless you pass `--force`. Use `--dry-run` to preview, and `--json` for machine-readable output. `--from` can be omitted on `inspect`, `convert`, and `lint` when detection has a single clear winner. Pass `--left-from` / `--right-from` or `--to` when a path is ambiguous.
 
 ## Before / After Demo
 
 These commands and snippets were captured from this repository’s CLI against `examples/`.
+
+Detect Claude Code memory:
+
+```bash
+node dist/cli.js detect examples/claude-code
+```
+
+```text
+Detected formats in examples/claude-code:
+- claude-code (95%): Found CLAUDE.md instructions.
+    files: .claude/rules/testing.md, CLAUDE.md, MEMORY.md, memory/feedback_testing.md, memory/invoices.md, memory/user_role.md
+- markdown (70%): Found portable MEMORY.md or markdown memory files.
+    files: MEMORY.md, memory/feedback_testing.md, memory/invoices.md, memory/user_role.md
+```
 
 Inspect the Grok Bot sample:
 
@@ -114,6 +157,54 @@ By category:
   world: 2
   workstream: 1
   note: 1
+```
+
+Lint that same file:
+
+```bash
+node dist/cli.js lint examples/grok-bot --from grok-bot
+```
+
+```text
+Lint examples/grok-bot (grok-bot)
+Files: memory.md
+Entries: 9
+Findings: 4 (0 warn, 4 info)
+
+[info] undated: Undated entry worth reviewing: The team works in America/Los_Angeles.
+[info] undated: Undated entry worth reviewing: Use named exports. Do not add default exports.
+[info] undated: Undated entry worth reviewing: Never commit secrets or `.env` files.
+[info] undated: Undated entry worth reviewing: Demo codeword for conversion checks is `violet-kestrel`.
+```
+
+Diff Grok Bot memory against the portable Markdown sample:
+
+```bash
+node dist/cli.js diff --left examples/grok-bot --right examples/markdown --left-from grok-bot --right-from markdown
+```
+
+```text
+Diff examples/grok-bot (grok-bot, 9 entries) → examples/markdown (markdown, 7 entries)
+Only in left: 3
+Only in right: 1
+Shared: 6
+Changed: 0
+
+Only in left:
+  - behavior: Never commit secrets or `.env` files.
+  - profile: The team works in America/Los_Angeles.
+  - world: (learned 2026-05-20) [Project: Harborlight] Harborlight invoices are generated nightly at 02:00 UTC.
+
+Only in right:
+  - note: Portable Harborlight memory.
+
+Shared:
+  - behavior: (learned 2026-04-02) Always run `npm test` before opening a pull request.
+  - behavior: Use named exports. Do not add default exports.
+  - note: Demo codeword for conversion checks is `violet-kestrel`.
+  - profile: (learned 2026-03-12) The maintainer is a staff engineer who prefers concise PR summaries.
+  - workstream: (learned 2026-12-20) Migrating Harborlight memories from Claude Code to other agents.
+  - world: (learned 2026-06-01) [Person: Priya Shah] Priya Shah owns the billing ledger and reviews invoice PRs.
 ```
 
 **Before** — excerpt from `examples/grok-bot/memory.md`:
@@ -178,6 +269,25 @@ Durable instructions and notes converted by memory-bridge.
 - Demo codeword for conversion checks is `violet-kestrel`.
 ```
 
+Preview a merge sync into a new Markdown tree:
+
+```bash
+node dist/cli.js sync --source examples/markdown --target /tmp/mb-sync-preview --from markdown --to grok-bot --dry-run
+```
+
+```text
+Sync examples/markdown (markdown) → /tmp/mb-sync-preview (grok-bot)
+Strategy: merge
+Source entries: 7
+Target entries: 0
+Result entries: 7
+Added from source: 7
+Kept from target: 0
+Conflicts resolved: 0
+Duplicates removed: 0
+Dry run: no files written.
+```
+
 The same facts convert to Cursor rules, Claude Code memory, portable Markdown, or canonical JSON.
 
 ## Supported Adapters
@@ -200,6 +310,9 @@ Sample trees for every adapter live in [`examples/`](examples/).
 | `detect <path>` | Report which agent memory formats exist in a file or directory |
 | `inspect <path> [--from <adapter>] [--json]` | Parse and summarize counts by category, dated entries, and duplicates |
 | `convert --from <adapter> --to <adapter> --input <path> [--output <path>] [--dry-run] [--force] [--json]` | Convert between any two adapters, including canonical `json` |
+| `diff --left <path> --right <path> [--left-from <adapter>] [--right-from <adapter>] [--json]` | Compare two memory sources: only-left, only-right, shared, and changed entries |
+| `sync --source <path> --target <path> [--from <adapter>] [--to <adapter>] [--strategy merge\|prefer-source\|prefer-target] [--dry-run] [--force] [--json]` | Sync durable memories from source into target with overwrite protection |
+| `lint <path> [--from <adapter>] [--stale-days <n>] [--json]` | Audit duplicates, stale time-bound facts, contradictions, and vague or undated entries |
 | `list-adapters` | List adapters and the file patterns they recognize |
 
 `--help` and `--version` are also supported. The process sets `process.exitCode` so piped output is not truncated.
@@ -227,16 +340,14 @@ npm test
 node dist/cli.js list-adapters
 ```
 
-## Good First PRs / Adapter Wishlist
+## Good First PRs
 
-Fork the repo and open a PR for any of these. Each one is a self-contained adapter:
+These adapter tickets are open and labeled `good first issue`. Each one is a self-contained adapter:
 
-- **Windsurf** rules / memories
-- **Cline** `.clinerules` and memory files
-- **Roo Code** rules
-- **Mem0** exported memories
-- **OpenClaw** durable notes
-- **Notion** exported memory pages
+- [#2 Add Windsurf adapter](https://github.com/SyedMuhammedBilal/memory-bridge/issues/2)
+- [#3 Add Cline / Roo Code adapter](https://github.com/SyedMuhammedBilal/memory-bridge/issues/3)
+- [#4 Add OpenClaw memory adapter](https://github.com/SyedMuhammedBilal/memory-bridge/issues/4)
+- [#5 Add Mem0 JSON export/import adapter](https://github.com/SyedMuhammedBilal/memory-bridge/issues/5)
 
 Also welcome: better round-trip fidelity for existing adapters, extra fixtures under `examples/`, and docs that show a real migration.
 

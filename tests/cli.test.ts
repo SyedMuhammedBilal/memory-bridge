@@ -171,5 +171,157 @@ describe("CLI subprocess", () => {
     assert.equal(result.code, 0);
     assert.match(result.stdout, /memory-bridge/);
     assert.match(result.stdout, /convert --from/);
+    assert.match(result.stdout, /diff --left/);
+    assert.match(result.stdout, /sync --source/);
+    assert.match(result.stdout, /lint <path>/);
+  });
+
+  it("diffs two example trees", async () => {
+    const result = await runCli([
+      "diff",
+      "--left",
+      "examples/grok-bot",
+      "--right",
+      "examples/markdown",
+      "--left-from",
+      "grok-bot",
+      "--right-from",
+      "markdown",
+      "--json",
+    ]);
+    assert.equal(result.code, 0);
+    const parsed = JSON.parse(result.stdout) as {
+      shared: unknown[];
+      onlyLeft: Array<{ content: string }>;
+      left: { adapter: string };
+      right: { adapter: string };
+    };
+    assert.equal(parsed.left.adapter, "grok-bot");
+    assert.equal(parsed.right.adapter, "markdown");
+    assert.ok(parsed.shared.length >= 3);
+    assert.ok(
+      parsed.onlyLeft.some((entry) =>
+        entry.content.includes("America/Los_Angeles"),
+      ),
+    );
+  });
+
+  it("lints a fixture with duplicates and stale facts", async () => {
+    const dir = await tempDir();
+    await writeTree(dir, {
+      "MEMORY.md": `# Memory
+
+## Workstream
+
+- (learned 2026-03-12) Ship the upcoming launch tomorrow.
+- (learned 2026-03-12) Ship the upcoming launch tomorrow.
+
+## Notes
+
+- todo
+`,
+    });
+    const result = await runCli(["lint", dir, "--from", "markdown", "--json"]);
+    assert.equal(result.code, 0);
+    const parsed = JSON.parse(result.stdout) as {
+      findings: Array<{ code: string }>;
+      counts: { warn: number };
+    };
+    assert.ok(parsed.counts.warn >= 1);
+    assert.ok(parsed.findings.some((finding) => finding.code === "duplicate"));
+    assert.ok(
+      parsed.findings.some((finding) => finding.code === "stale-relative"),
+    );
+  });
+
+  it("syncs with dry-run, refuses overwrite, and writes with --force", async () => {
+    const dir = await tempDir();
+    const source = path.join(dir, "source");
+    const target = path.join(dir, "target");
+    await writeTree(source, {
+      "MEMORY.md": `# Memory
+
+## Behavior
+
+- Always run npm test before opening a pull request.
+- Use named exports.
+`,
+    });
+    await writeTree(target, {
+      "MEMORY.md": `# Memory
+
+## Profile
+
+- The team works in America/Los_Angeles.
+`,
+    });
+
+    const preview = await runCli([
+      "sync",
+      "--source",
+      source,
+      "--target",
+      target,
+      "--from",
+      "markdown",
+      "--to",
+      "markdown",
+      "--dry-run",
+    ]);
+    assert.equal(preview.code, 0);
+    assert.match(preview.stdout, /Dry run/);
+    assert.match(preview.stdout, /named exports/);
+    const before = await readFile(path.join(target, "MEMORY.md"), "utf8");
+    assert.equal(before.includes("named exports"), false);
+
+    const blocked = await runCli([
+      "sync",
+      "--source",
+      source,
+      "--target",
+      target,
+      "--from",
+      "markdown",
+      "--to",
+      "markdown",
+    ]);
+    assert.equal(blocked.code, 1);
+    assert.match(blocked.stderr, /Refusing to overwrite/);
+
+    const forced = await runCli([
+      "sync",
+      "--source",
+      source,
+      "--target",
+      target,
+      "--from",
+      "markdown",
+      "--to",
+      "markdown",
+      "--force",
+    ]);
+    assert.equal(forced.code, 0);
+    const after = await readFile(path.join(target, "MEMORY.md"), "utf8");
+    assert.match(after, /named exports/);
+    assert.match(after, /Los_Angeles/);
+  });
+
+  it("creates a missing sync target when --to is provided", async () => {
+    const dir = await tempDir();
+    const target = path.join(dir, "out");
+    const result = await runCli([
+      "sync",
+      "--source",
+      "examples/markdown",
+      "--target",
+      target,
+      "--from",
+      "markdown",
+      "--to",
+      "codex",
+    ]);
+    assert.equal(result.code, 0);
+    const written = await readFile(path.join(target, "AGENTS.md"), "utf8");
+    assert.match(written, /Priya Shah/);
   });
 });

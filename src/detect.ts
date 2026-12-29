@@ -20,7 +20,10 @@ export function detectContext(context: AdapterContext): DetectMatch[] {
   return matches;
 }
 
-export function pickAdapter(matches: DetectMatch[]): DetectMatch {
+export function pickAdapter(
+  matches: DetectMatch[],
+  flagName = "--from",
+): DetectMatch {
   if (matches.length === 0) {
     throw new Error("No known memory formats detected.");
   }
@@ -34,7 +37,7 @@ export function pickAdapter(matches: DetectMatch[]): DetectMatch {
   if (tied.length > 1) {
     const names = tied.map((match) => match.adapter).join(", ");
     throw new Error(
-      `Multiple adapters matched equally (${names}). Pass --from to choose one.`,
+      `Multiple adapters matched equally (${names}). Pass ${flagName} to choose one.`,
     );
   }
   return best;
