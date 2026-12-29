@@ -89,11 +89,13 @@ npx github:SyedMuhammedBilal/memory-bridge convert --from claude-code --to curso
 Or install globally:
 
 ```bash
-npm install -g github:SyedMuhammedBilal/memory-bridge
+npm install -g --install-links github:SyedMuhammedBilal/memory-bridge
 memory-bridge list-adapters
 ```
 
-The `memory-bridge` name on the npm registry belongs to a different package, so always invoke this CLI as `npx github:SyedMuhammedBilal/memory-bridge` or as the globally installed `memory-bridge` binary.
+`--install-links` copies the GitHub checkout into the global prefix. npm 10 and 11 otherwise symlink that checkout to a temporary clone and the `memory-bridge` binary disappears. npm 12 disables git installs by default, so add `--allow-git=all` (and keep `--install-links` if you want the same copy behavior).
+
+The `memory-bridge` name on the npm registry belongs to a different package, so always invoke this CLI as `npx github:SyedMuhammedBilal/memory-bridge` or as the globally installed `memory-bridge` binary. On npm 12, prefix GitHub `npx` commands with `--allow-git=all`.
 
 Against this repository’s samples, after a global install:
 
@@ -364,7 +366,7 @@ npm test
 node dist/cli.js list-adapters
 ```
 
-`npm install` runs the `prepare` script and compiles `dist/cli.js`. CI runs install, typecheck, build, and tests on Node.js 20 and 22.
+`npm install` runs the `prepare` script and compiles `dist/cli.js`. The compiled CLI is also committed so GitHub installs still work when a global prepare step cannot see TypeScript. CI runs install, typecheck, build, and tests on Node.js 20 and 22.
 
 To install the skill from a local checkout instead of `npx skills add`:
 

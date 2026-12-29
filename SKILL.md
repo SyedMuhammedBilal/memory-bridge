@@ -28,6 +28,8 @@ npx github:SyedMuhammedBilal/memory-bridge --help
 npx github:SyedMuhammedBilal/memory-bridge list-adapters
 ```
 
+On npm 12, add `--allow-git=all` to those `npx` commands. For a global install, use `npm install -g --install-links github:SyedMuhammedBilal/memory-bridge`.
+
 From a local checkout, `npm install` runs `prepare` and compiles `dist/cli.js`:
 
 ```bash
