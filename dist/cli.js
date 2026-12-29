@@ -32,7 +32,7 @@ async function main() {
     const parsed = parseArgs(process.argv.slice(2));
     if (parsed.flags.help || parsed.command === "help" || parsed.command === undefined) {
         if (parsed.flags.version) {
-            process.stdout.write("0.1.0\n");
+            process.stdout.write("0.1.1\n");
             return;
         }
         process.stdout.write(HELP);
@@ -42,7 +42,7 @@ async function main() {
         return;
     }
     if (parsed.flags.version || parsed.command === "version") {
-        process.stdout.write("0.1.0\n");
+        process.stdout.write("0.1.1\n");
         return;
     }
     switch (parsed.command) {
