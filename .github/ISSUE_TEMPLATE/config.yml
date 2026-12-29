@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/SyedMuhammedBilal/memory-bridge/security/advisories/new
+    about: Report a vulnerability privately through GitHub Security Advisories.
+  - name: Contributing guide
+    url: https://github.com/SyedMuhammedBilal/memory-bridge/blob/main/CONTRIBUTING.md
+    about: Adapter rules, setup, and the pull request checklist.

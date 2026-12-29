@@ -1,0 +1,40 @@
+name: New adapter
+description: Propose or claim a new memory or rules adapter.
+title: "[adapter]: "
+labels: ["adapter", "good first issue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read [CONTRIBUTING.md](https://github.com/SyedMuhammedBilal/memory-bridge/blob/main/CONTRIBUTING.md) before starting. An adapter is one source file, one test file, a registry export, and a sample tree when the format is user-facing.
+  - type: input
+    id: tool
+    attributes:
+      label: Tool or format
+      description: Product name and the files the adapter should read and write.
+      placeholder: "Windsurf (.windsurfrules, .windsurf/rules/*.md)"
+    validations:
+      required: true
+  - type: textarea
+    id: detect
+    attributes:
+      label: Detection
+      description: How should `detect` recognize this format without colliding with existing adapters?
+    validations:
+      required: true
+  - type: textarea
+    id: mapping
+    attributes:
+      label: Canonical mapping
+      description: How do native sections, dates, entities, and metadata map onto profile, behavior, world, workstream, or note?
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Implementation checklist
+      options:
+        - label: I will add `src/adapters/<name>.ts` with detect, parse, and render.
+        - label: I will register the adapter in `src/registry.ts`.
+        - label: I will add `tests/adapters/<name>.test.ts`.
+        - label: I will run `npm run typecheck && npm run build && npm test`.
