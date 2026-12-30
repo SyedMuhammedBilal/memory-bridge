@@ -1,1 +1,1 @@
-{"version":3,"file":"cursor.d.ts","sourceRoot":"","sources":["../../src/adapters/cursor.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAiB,aAAa,EAAE,MAAM,eAAe,CAAC;AAkClE,eAAO,MAAM,aAAa,EAAE,aAwE3B,CAAC"}
+{"version":3,"file":"cursor.d.ts","sources":["../../src/adapters/cursor.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAiB,aAAa,EAAE,MAAM,eAAe,CAAC;AAkClE,eAAO,MAAM,aAAa,EAAE,aAwE3B,CAAC"}
