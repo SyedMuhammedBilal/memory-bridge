@@ -26,8 +26,12 @@ jobs:
           strict: "false"
       - name: Check action outputs
         shell: bash
+        env:
+          LINT_WARNINGS: ${{ steps.lint.outputs.warnings }}
+          LINT_FINDINGS: ${{ steps.lint.outputs.findings }}
+          LINT_SUMMARY: ${{ steps.lint.outputs.summary }}
         run: |
           set -euo pipefail
-          test "${{ steps.lint.outputs.warnings }}" = "0"
-          test "${{ steps.lint.outputs.findings }}" -ge 1
-          printf '%s\n' '${{ steps.lint.outputs.summary }}'
+          test "$LINT_WARNINGS" = "0"
+          test "$LINT_FINDINGS" -ge 1
+          printf '%s\n' "$LINT_SUMMARY"

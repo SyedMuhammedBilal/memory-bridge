@@ -606,6 +606,29 @@ describe("GitHub Actions CI workflows", () => {
     assert.doesNotMatch(macos, /pull_request:/);
     assert.doesNotMatch(macos, /^\s*push:/m);
   });
+
+  it("passes lint step outputs through env instead of shell interpolation", () => {
+    for (const workflow of ["ci.yml", "action-macos.yml"]) {
+      const contents = readFileSync(
+        path.join(repoRoot, ".github", "workflows", workflow),
+        "utf8",
+      );
+      const checkStep = contents.match(
+        /- name: Check action outputs\n[\s\S]*?(?=\n {2}[a-z]|\n*$)/,
+      );
+      assert.ok(checkStep?.[0], `${workflow} must define Check action outputs`);
+      assert.match(checkStep[0], /LINT_WARNINGS: \$\{\{ steps\.lint\.outputs\.warnings \}\}/);
+      assert.match(checkStep[0], /LINT_FINDINGS: \$\{\{ steps\.lint\.outputs\.findings \}\}/);
+      assert.match(checkStep[0], /LINT_SUMMARY: \$\{\{ steps\.lint\.outputs\.summary \}\}/);
+      assert.match(checkStep[0], /test "\$LINT_WARNINGS" = "0"/);
+      assert.match(checkStep[0], /test "\$LINT_FINDINGS" -ge 1/);
+      assert.match(checkStep[0], /printf '%s\\n' "\$LINT_SUMMARY"/);
+      assert.doesNotMatch(
+        checkStep[0],
+        /run: \|[\s\S]*\$\{\{\s*steps\.lint\.outputs\./,
+      );
+    }
+  });
 });
 
 describe("GitHub Action composite lint command", () => {
