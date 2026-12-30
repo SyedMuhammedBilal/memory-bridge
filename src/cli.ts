@@ -471,7 +471,7 @@ function readPackageVersion(): string {
   } catch {
     // Fall through to the release version when package.json cannot be read.
   }
-  return "0.3.1";
+  return "0.4.0";
 }
 
 main().catch((error: unknown) => {

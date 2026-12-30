@@ -361,13 +361,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: SyedMuhammedBilal/memory-bridge@v0.3.1
+      - uses: SyedMuhammedBilal/memory-bridge@v0.4.0
         with:
           path: "."
           strict: "true"
 ```
 
-`@v0.3.1` locks the workflow to that release. After Marketplace publishing, `@v0` can follow the latest 0.x tag. The composite action runs the committed `dist/cli.js` with `--format github` on Linux, macOS, and Windows (`shell: bash`) and needs Node.js 20+ on the runner. GitHub-hosted runners already include Node.js.
+`@v0.4.0` locks the workflow to that release. After Marketplace publishing, `@v0` can follow the latest 0.x tag. The composite action runs the committed `dist/cli.js` with `--format github` on Linux, macOS, and Windows (`shell: bash`) and needs Node.js 20+ on the runner. GitHub-hosted runners already include Node.js.
 
 | Input | Default | CLI mapping |
 | --- | --- | --- |

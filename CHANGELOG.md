@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-30
+
 ### Added
 
 - Antigravity adapter for `.agents/rules/*.md` (YAML `trigger` / `description` / `globs` frontmatter), standalone `GEMINI.md`, `.agents/GEMINI.md`, `.agents/AGENTS.md`, and legacy `.agent/rules/*.md`. Root `AGENTS.md` remains owned by the Codex adapter so Claude Code, Codex, and Antigravity can coexist in one repository.
@@ -88,7 +90,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Canonical IR (`schemaVersion: "1.0"`) with detect, inspect, convert, diff, sync, and lint.
 - Adapters for Claude Code, Cursor, Codex, Grok Bot / BOS, portable Markdown, and canonical JSON.
 
-[Unreleased]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.2.0...v0.2.1
