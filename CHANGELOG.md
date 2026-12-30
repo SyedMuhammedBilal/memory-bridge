@@ -7,19 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-30
+
 ### Added
 
-- Windsurf adapter for `.windsurfrules` and `.windsurf/rules/*.md`.
-- Cline / Roo Code adapter for `.clinerules` and `.roo/rules/*.md`.
-- OpenClaw adapter for `USER.md`, `SOUL.md`, `MEMORY.md`, and dated `memory/YYYY-MM-DD.md` logs.
-- Mem0 JSON adapter for `{ memories: [...] }` exports and top-level memory arrays.
+- Windsurf adapter for `.windsurfrules` and `.windsurf/rules/*.md` (closes #2).
+- Cline / Roo Code adapter for `.clinerules` and `.roo/rules/*.md` (closes #3).
+- OpenClaw adapter for `USER.md`, `SOUL.md`, `MEMORY.md`, and dated `memory/YYYY-MM-DD.md` logs (closes #4).
+- Mem0 JSON export/import for `{ memories: [...] }` objects and top-level memory arrays (closes #5).
 
 ### Fixed
 
+- Mem0-aware `lint --fix` rewrites Mem0 JSON in Mem0 format instead of canonical IR.
+- Collect extensionless `.windsurfrules` and `.clinerules` rule files.
 - Set `compilerOptions.types` to `["node"]` so TypeScript 7 still loads `@types/node`.
 
 ### Changed
 
+- Upgrade `typescript` from 5.9.3 to 7.1.2.
+- Bump `actions/checkout` to v7 in CI.
 - Point the npm package, docs, and install commands at `@syedbielal/membridge`.
 - Add a GitHub Release workflow that publishes `@syedbielal/membridge` with npm provenance.
 
@@ -63,7 +69,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Canonical IR (`schemaVersion: "1.0"`) with detect, inspect, convert, diff, sync, and lint.
 - Adapters for Claude Code, Cursor, Codex, Grok Bot / BOS, portable Markdown, and canonical JSON.
 
-[Unreleased]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/SyedMuhammedBilal/memory-bridge/releases/tag/v0.1.1

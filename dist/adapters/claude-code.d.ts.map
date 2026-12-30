@@ -1,1 +1,1 @@
-{"version":3,"file":"claude-code.d.ts","sourceRoot":"","sources":["../../src/adapters/claude-code.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAiB,aAAa,EAAE,MAAM,eAAe,CAAC;AA6BlE,eAAO,MAAM,iBAAiB,EAAE,aA+E/B,CAAC"}
+{"version":3,"file":"claude-code.d.ts","sources":["../../src/adapters/claude-code.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAiB,aAAa,EAAE,MAAM,eAAe,CAAC;AA6BlE,eAAO,MAAM,iBAAiB,EAAE,aA+E/B,CAAC"}

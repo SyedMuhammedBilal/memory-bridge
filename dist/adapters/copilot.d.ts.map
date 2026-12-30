@@ -1,1 +1,1 @@
-{"version":3,"file":"copilot.d.ts","sourceRoot":"","sources":["../../src/adapters/copilot.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAiB,aAAa,EAAE,MAAM,eAAe,CAAC;AA8BlE,eAAO,MAAM,cAAc,EAAE,aAwD5B,CAAC"}
+{"version":3,"file":"copilot.d.ts","sources":["../../src/adapters/copilot.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAiB,aAAa,EAAE,MAAM,eAAe,CAAC;AA8BlE,eAAO,MAAM,cAAc,EAAE,aAwD5B,CAAC"}
