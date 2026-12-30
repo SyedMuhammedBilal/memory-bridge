@@ -22,7 +22,8 @@ const SECTION_TITLES: Record<MemoryCategory, string> = {
 export const codexAdapter: MemoryAdapter = {
   name: "codex",
   displayName: "Codex",
-  description: "Codex AGENTS.md sectioned instructions and durable notes.",
+  description:
+    "Codex AGENTS.md sectioned instructions and durable notes. Antigravity .agents/AGENTS.md is handled by the antigravity adapter.",
   filePatterns: FILE_PATTERNS,
 
   detect(context) {
@@ -102,6 +103,12 @@ export const codexAdapter: MemoryAdapter = {
 };
 
 function isCodexFile(file: CollectedFile): boolean {
-  const base = basenamePosix(normalizeRelative(file.relativePath)).toLowerCase();
-  return base === "agents.md" || base === "agents.override.md";
+  const relative = normalizeRelative(file.relativePath).toLowerCase();
+  const base = basenamePosix(relative);
+  if (base !== "agents.md" && base !== "agents.override.md") return false;
+  // Antigravity owns `.agents/AGENTS.md`; Codex keeps root and other AGENTS.md files.
+  if (relative === ".agents/agents.md" || relative.endsWith("/.agents/agents.md")) {
+    return false;
+  }
+  return true;
 }

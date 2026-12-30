@@ -1,6 +1,6 @@
 ---
 name: memory-bridge
-description: Convert, diff, sync, and lint durable AI agent memory and behavioral rules across Claude Code, Cursor, Codex, GitHub Copilot, Windsurf, Cline/Roo Code, OpenClaw, Mem0, Grok Bot/BOS, and portable Markdown. Use when the user asks to migrate, sync, inspect, compare, audit, or convert CLAUDE.md, MEMORY.md, .cursor/rules, .cursorrules, AGENTS.md, .github/copilot-instructions.md, .windsurfrules, .clinerules, OpenClaw USER.md/SOUL.md, Mem0 JSON, or Grok Bot memory.
+description: Convert, diff, sync, and lint durable AI agent memory and behavioral rules across Claude Code, Cursor, Codex, GitHub Copilot, Windsurf, Cline/Roo Code, Antigravity, OpenClaw, Mem0, Grok Bot/BOS, and portable Markdown. Use when the user asks to migrate, sync, inspect, compare, audit, or convert CLAUDE.md, MEMORY.md, .cursor/rules, .cursorrules, AGENTS.md, .github/copilot-instructions.md, .windsurfrules, .clinerules, Antigravity .agents/rules or GEMINI.md, OpenClaw USER.md/SOUL.md, Mem0 JSON, or Grok Bot memory.
 license: MIT
 compatibility: Requires Node.js 20+. Run the CLI with `npx @syedbielal/membridge`, `npx skills add SyedMuhammedBilal/memory-bridge`, `npx github:SyedMuhammedBilal/memory-bridge`, `npm install -g @syedbielal/membridge`, or `node dist/cli.js` from a local checkout. The unscoped npm package named memory-bridge is a different tool.
 ---
@@ -85,7 +85,7 @@ membridge lint . --fix --force
 
 `--fix` keeps the earliest `(learned YYYY-MM-DD)` date, preserves original `<!-- mb-source {...} -->` provenance comments, and does not drop unique facts or guess on contradictions. Preview with `--dry-run`. Writing requires `--force`.
 
-Stage 2 — host-agent semantic review. Feed the canonical IR into the current coding agent (Claude Code, Cursor, Codex, Copilot, Grok Bot/BOS). Do not call an extra LLM API from the CLI.
+Stage 2 — host-agent semantic review. Feed the canonical IR into the current coding agent (Claude Code, Cursor, Codex, Copilot, Antigravity, Grok Bot/BOS). Do not call an extra LLM API from the CLI.
 
 ```bash
 membridge inspect . --json
@@ -138,6 +138,7 @@ Sync strategies:
 | `copilot` | `.github/copilot-instructions.md` and `.github/instructions/*.instructions.md` (keeps `applyTo`, `description`) |
 | `windsurf` | `.windsurfrules` and `.windsurf/rules/*.md` (keeps `trigger`, `description`, `globs`) |
 | `cline` | `.clinerules` (file or directory) and `.roo/rules/*.md` |
+| `antigravity` | `.agents/rules/*.md` (keeps `trigger`, `description`, `globs`), `GEMINI.md`, `.agents/GEMINI.md`, `.agents/AGENTS.md`, and legacy `.agent/rules/*.md`. Root `AGENTS.md` stays with `codex`. |
 | `codex` | `AGENTS.md` sectioned instructions and durable notes |
 | `openclaw` | `USER.md`, `SOUL.md`, `MEMORY.md`, and dated `memory/YYYY-MM-DD.md` logs |
 | `mem0` | Mem0 JSON memory exports (`memories[].memory`, `created_at`, `metadata`) |

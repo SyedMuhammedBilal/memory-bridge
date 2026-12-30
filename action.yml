@@ -1,6 +1,6 @@
 name: Memory Bridge Lint
 author: 'Syed Belal'
-description: Lint durable agent memory files (CLAUDE.md, AGENTS.md, Cursor, Copilot, Windsurf, Cline, OpenClaw, Mem0) with membridge.
+description: Lint durable agent memory files (CLAUDE.md, AGENTS.md, Cursor, Copilot, Antigravity) with membridge.
 branding:
   icon: check-circle
   color: blue

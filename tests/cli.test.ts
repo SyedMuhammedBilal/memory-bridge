@@ -14,6 +14,7 @@ describe("CLI subprocess", () => {
     assert.match(result.stdout, /copilot/);
     assert.match(result.stdout, /windsurf/);
     assert.match(result.stdout, /cline/);
+    assert.match(result.stdout, /antigravity/);
     assert.match(result.stdout, /openclaw/);
     assert.match(result.stdout, /mem0/);
   });
@@ -178,6 +179,7 @@ describe("CLI subprocess", () => {
     assert.match(result.stdout, /memory-bridge/);
     assert.match(result.stdout, /convert --from/);
     assert.match(result.stdout, /copilot/);
+    assert.match(result.stdout, /antigravity/);
     assert.match(result.stdout, /diff --left/);
     assert.match(result.stdout, /sync --source/);
     assert.match(result.stdout, /lint <path>/);

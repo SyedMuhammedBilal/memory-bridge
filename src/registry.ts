@@ -1,4 +1,5 @@
 import type { MemoryAdapter } from "./adapter.js";
+import { antigravityAdapter } from "./adapters/antigravity.js";
 import { claudeCodeAdapter } from "./adapters/claude-code.js";
 import { clineAdapter } from "./adapters/cline.js";
 import { codexAdapter } from "./adapters/codex.js";
@@ -19,6 +20,7 @@ const adapters: MemoryAdapter[] = [
   copilotAdapter,
   windsurfAdapter,
   clineAdapter,
+  antigravityAdapter,
   codexAdapter,
   openclawAdapter,
   grokBotAdapter,

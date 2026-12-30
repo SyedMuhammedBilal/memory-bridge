@@ -120,6 +120,8 @@ function isPreamble(block: { headingPath: string[]; lines: string[] }): boolean 
     title === "copilot-instructions.md" ||
     title === "windsurf rules" ||
     title === "cline rules" ||
+    title === "gemini.md" ||
+    title === "antigravity rules" ||
     title === "user" ||
     title === "soul"
   );

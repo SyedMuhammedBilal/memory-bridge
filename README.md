@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <strong>Move durable agent memory and rules between Claude Code, Cursor, Codex, GitHub Copilot, Windsurf, Cline / Roo Code, OpenClaw, Mem0, Grok Bot / BOS, and Markdown — without losing dates, categories, or provenance.</strong>
+  <strong>Move durable agent memory and rules between Claude Code, Cursor, Codex, GitHub Copilot, Windsurf, Cline / Roo Code, Antigravity, OpenClaw, Mem0, Grok Bot / BOS, and Markdown — without losing dates, categories, or provenance.</strong>
 </p>
 
 <p align="center">
@@ -68,6 +68,7 @@ Every agent stores standing instructions and learned facts in a different shape:
 - GitHub Copilot uses `.github/copilot-instructions.md` and path-scoped `.github/instructions/*.instructions.md`.
 - Windsurf uses `.windsurfrules` and `.windsurf/rules/*.md` with `trigger`, `description`, and `globs` frontmatter.
 - Cline / Roo Code use `.clinerules` (file or directory) and `.roo/rules/*.md`.
+- Antigravity uses `.agents/rules/*.md` with YAML `trigger` frontmatter, standalone `GEMINI.md` / `.agents/GEMINI.md` / `.agents/AGENTS.md`, and legacy `.agent/rules/*.md`. Root `AGENTS.md` stays with the Codex adapter.
 - OpenClaw uses `USER.md`, `SOUL.md`, `MEMORY.md`, and dated `memory/YYYY-MM-DD.md` logs.
 - Mem0 uses JSON exports with `memories[].memory`, `created_at`, `metadata`, and `categories`.
 - Grok Bot / BOS use `user_profile`, `behavior`, `world`, and `workstream` facts with `(learned YYYY-MM-DD)` dates and entity headers.
@@ -83,6 +84,7 @@ flowchart LR
   CP[GitHub Copilot] --> IR
   WS[Windsurf] --> IR
   CL[Cline and Roo Code] --> IR
+  AG[Antigravity] --> IR
   OC[OpenClaw] --> IR
   M0[Mem0] --> IR
   GB[Grok Bot and BOS] --> IR
@@ -325,6 +327,7 @@ The same facts convert to Cursor rules, Claude Code memory, portable Markdown, o
 | `copilot` | `.github/copilot-instructions.md` and path-scoped `.github/instructions/*.instructions.md` (`applyTo`, `description`) |
 | `windsurf` | `.windsurfrules` and `.windsurf/rules/*.md` (keeps `trigger`, `description`, `globs`) |
 | `cline` | `.clinerules` (file or `.clinerules/*.md`) and Roo Code `.roo/rules/*.md` |
+| `antigravity` | `.agents/rules/*.md` (`trigger`, `description`, `globs`), `GEMINI.md`, `.agents/GEMINI.md`, `.agents/AGENTS.md`, and legacy `.agent/rules/*.md` |
 | `openclaw` | `USER.md`, `SOUL.md`, `MEMORY.md`, and dated `memory/YYYY-MM-DD.md` logs |
 | `mem0` | Mem0 JSON exports (`memories[].memory`, `created_at`, `metadata`, `categories`, `user_id`) |
 | `grok-bot` | Grok Bot / BOS durable memory: `user_profile`, `behavior`, `world`, `workstream`, `(learned YYYY-MM-DD)` dates, entity headers |
@@ -349,7 +352,7 @@ Sample trees for every adapter live in [`examples/`](examples/).
 
 ## GitHub Action
 
-Lint `CLAUDE.md`, `AGENTS.md`, `.cursor/rules/**`, and `.github/copilot-instructions.md` on every pull request. The action is prepared for GitHub Marketplace as **Memory Bridge Lint**. Pin a release tag rather than `@main`:
+Lint `CLAUDE.md`, `AGENTS.md`, `.cursor/rules/**`, `.github/copilot-instructions.md`, and Antigravity `.agents/rules/**` on every pull request. The action is prepared for GitHub Marketplace as **Memory Bridge Lint**. Pin a release tag rather than `@main`:
 
 ```yaml
 on: pull_request

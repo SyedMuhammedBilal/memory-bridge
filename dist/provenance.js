@@ -63,6 +63,8 @@ const GENERATED_LINES = [
     /^repository instructions converted by memory-bridge\.?$/i,
     /^windsurf rules converted by memory-bridge\.?$/i,
     /^cline rules converted by memory-bridge\.?$/i,
+    /^antigravity rules converted by memory-bridge\.?$/i,
+    /^gemini rules converted by memory-bridge\.?$/i,
     /^cline (profile|behavior|world|workstream|notes) converted by memory-bridge\.?$/i,
     /^user profile converted by memory-bridge\.?$/i,
     /^agent behavior converted by memory-bridge\.?$/i,

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Antigravity adapter for `.agents/rules/*.md` (YAML `trigger` / `description` / `globs` frontmatter), standalone `GEMINI.md`, `.agents/GEMINI.md`, `.agents/AGENTS.md`, and legacy `.agent/rules/*.md`. Root `AGENTS.md` remains owned by the Codex adapter so Claude Code, Codex, and Antigravity can coexist in one repository.
+
 ### Changed
 
 - Keep the README CI badge on Ubuntu and Windows. The macOS action smoke test now runs from a separate weekly and `workflow_dispatch` workflow so `macos-latest` runner queue timeouts cannot fail `ci.yml`.
