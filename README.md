@@ -345,7 +345,7 @@ Sample trees for every adapter live in [`examples/`](examples/).
 
 ## GitHub Action
 
-Lint `CLAUDE.md`, `AGENTS.md`, `.cursor/rules/**`, and `.github/copilot-instructions.md` on every pull request:
+Lint `CLAUDE.md`, `AGENTS.md`, `.cursor/rules/**`, and `.github/copilot-instructions.md` on every pull request. The action is prepared for GitHub Marketplace as **Memory Bridge Lint**. Pin a release tag rather than `@main`:
 
 ```yaml
 on: pull_request
@@ -354,10 +354,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: SyedMuhammedBilal/memory-bridge@main
+      - uses: SyedMuhammedBilal/memory-bridge@v0.3.0
+        with:
+          path: "."
+          strict: "true"
 ```
 
-The composite action runs the committed `dist/cli.js` with `--format github`, so warnings show up as PR annotations. Inputs: `path` (default `.`), `strict` (default `true`), `stale-days`, and `from`.
+`@v0.3.0` locks the workflow to that release. After Marketplace publishing, `@v0` can follow the latest 0.x tag. The composite action runs the committed `dist/cli.js` with `--format github` on Linux, macOS, and Windows (`shell: bash`) and needs Node.js 20+ on the runner. GitHub-hosted runners already include Node.js.
+
+| Input | Default | CLI mapping |
+| --- | --- | --- |
+| `path` | `.` | `lint <path>` |
+| `strict` | `true` | `--strict` (fail the job on warnings) |
+| `stale-days` | empty | `--stale-days <n>` when set |
+| `from` | empty | `--from <adapter>` when set; otherwise lint every strong tool format in the path |
+
+| Output | Meaning |
+| --- | --- |
+| `warnings` | Warning-severity finding count |
+| `info` | Info-severity finding count |
+| `findings` | Total finding count |
+| `summary` | Compact JSON `{ warnings, info, findings }` |
+
+Outputs are written even when `--strict` fails the job, so a later step can read them with `if: always()`.
 
 ## Add Your Tool in 15 Minutes
 

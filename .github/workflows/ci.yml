@@ -29,3 +29,27 @@ jobs:
             echo "npm publish --dry-run emitted bin or publish warnings"
             exit 1
           fi
+
+  action:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - id: lint
+        uses: ./
+        with:
+          path: examples/grok-bot
+          from: grok-bot
+          strict: "false"
+      - name: Check action outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${{ steps.lint.outputs.warnings }}" = "0"
+          test "${{ steps.lint.outputs.findings }}" -ge 1
+          printf '%s\n' '${{ steps.lint.outputs.summary }}'
