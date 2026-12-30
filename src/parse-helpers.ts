@@ -117,7 +117,11 @@ function isPreamble(block: { headingPath: string[]; lines: string[] }): boolean 
     title === "agents.md" ||
     title === "agents.override.md" ||
     title === "copilot instructions" ||
-    title === "copilot-instructions.md"
+    title === "copilot-instructions.md" ||
+    title === "windsurf rules" ||
+    title === "cline rules" ||
+    title === "user" ||
+    title === "soul"
   );
 }
 

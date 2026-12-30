@@ -45,7 +45,7 @@ Usage:
   membridge --help
   membridge --version
 
-Adapters: json, claude-code, cursor, copilot, codex, grok-bot, markdown
+Adapters: json, mem0, claude-code, cursor, copilot, windsurf, cline, codex, openclaw, grok-bot, markdown
 
 lint notes:
   Findings include each entry's source file and section.

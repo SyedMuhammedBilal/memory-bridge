@@ -11,4 +11,7 @@ npx @syedbielal/membridge diff --left examples/grok-bot --right examples/markdow
 npx @syedbielal/membridge convert --from claude-code --to grok-bot --input examples/claude-code --dry-run
 npx @syedbielal/membridge sync --source examples/markdown --target /tmp/harborlight-grok --from markdown --to grok-bot --dry-run
 npx @syedbielal/membridge convert --from cursor --to copilot --input examples/cursor --output /tmp/harborlight-copilot --force
+npx @syedbielal/membridge detect examples/windsurf
+npx @syedbielal/membridge inspect examples/openclaw --from openclaw
+npx @syedbielal/membridge convert --from mem0 --to cline --input examples/mem0 --dry-run
 ```

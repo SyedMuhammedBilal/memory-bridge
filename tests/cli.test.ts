@@ -12,6 +12,10 @@ describe("CLI subprocess", () => {
     assert.match(result.stdout, /grok-bot/);
     assert.match(result.stdout, /cursor/);
     assert.match(result.stdout, /copilot/);
+    assert.match(result.stdout, /windsurf/);
+    assert.match(result.stdout, /cline/);
+    assert.match(result.stdout, /openclaw/);
+    assert.match(result.stdout, /mem0/);
   });
 
   it("detects example formats", async () => {

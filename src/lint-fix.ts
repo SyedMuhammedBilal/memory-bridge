@@ -20,6 +20,7 @@ import {
   isGeneratedPlaceholder,
   stripHtmlComments,
 } from "./provenance.js";
+import { looksLikeMem0, renderMem0Json } from "./adapters/mem0.js";
 import { getAdapter } from "./registry.js";
 import {
   cloneEntry,
@@ -377,15 +378,21 @@ function rewriteFiles(
   for (const file of files) {
     const items = byFile.get(file.relativePath);
     if (!items || items.length === 0) continue;
-    if (
-      adapters.includes("json") &&
-      file.relativePath.toLowerCase().endsWith(".json")
-    ) {
-      rewritten.push({
-        relativePath: file.relativePath,
-        content: rewriteJson(items),
-      });
-      continue;
+    if (file.relativePath.toLowerCase().endsWith(".json")) {
+      if (adapters.includes("mem0") && looksLikeMem0(file.content)) {
+        rewritten.push({
+          relativePath: file.relativePath,
+          content: rewriteMem0(items),
+        });
+        continue;
+      }
+      if (adapters.includes("json")) {
+        rewritten.push({
+          relativePath: file.relativePath,
+          content: rewriteJson(items),
+        });
+        continue;
+      }
     }
     rewritten.push({
       relativePath: file.relativePath,
@@ -404,6 +411,17 @@ function rewriteJson(items: PlannedOccurrence[]): string {
       return entry;
     });
   return `${JSON.stringify({ schemaVersion: "1.0", entries: kept }, null, 2)}\n`;
+}
+
+function rewriteMem0(items: PlannedOccurrence[]): string {
+  const kept = items
+    .filter((item) => item.keep)
+    .map((item) => {
+      const entry = cloneEntry(item.entry);
+      if (item.learnedAt) entry.learnedAt = item.learnedAt;
+      return entry;
+    });
+  return renderMem0Json(kept);
 }
 
 function rewriteMarkdown(content: string, items: PlannedOccurrence[]): string {

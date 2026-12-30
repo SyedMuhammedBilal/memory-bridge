@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Windsurf adapter for `.windsurfrules` and `.windsurf/rules/*.md`.
+- Cline / Roo Code adapter for `.clinerules` and `.roo/rules/*.md`.
+- OpenClaw adapter for `USER.md`, `SOUL.md`, `MEMORY.md`, and dated `memory/YYYY-MM-DD.md` logs.
+- Mem0 JSON adapter for `{ memories: [...] }` exports and top-level memory arrays.
+
+### Fixed
+
+- Set `compilerOptions.types` to `["node"]` so TypeScript 7 still loads `@types/node`.
+
 ### Changed
 
 - Point the npm package, docs, and install commands at `@syedbielal/membridge`.

@@ -1,16 +1,24 @@
 import { claudeCodeAdapter } from "./adapters/claude-code.js";
+import { clineAdapter } from "./adapters/cline.js";
 import { codexAdapter } from "./adapters/codex.js";
 import { copilotAdapter } from "./adapters/copilot.js";
 import { cursorAdapter } from "./adapters/cursor.js";
 import { grokBotAdapter } from "./adapters/grok-bot.js";
 import { jsonAdapter } from "./adapters/json.js";
 import { markdownAdapter } from "./adapters/markdown.js";
+import { mem0Adapter } from "./adapters/mem0.js";
+import { openclawAdapter } from "./adapters/openclaw.js";
+import { windsurfAdapter } from "./adapters/windsurf.js";
 const adapters = [
     jsonAdapter,
+    mem0Adapter,
     claudeCodeAdapter,
     cursorAdapter,
     copilotAdapter,
+    windsurfAdapter,
+    clineAdapter,
     codexAdapter,
+    openclawAdapter,
     grokBotAdapter,
     markdownAdapter,
 ];

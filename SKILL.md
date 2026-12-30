@@ -1,6 +1,6 @@
 ---
 name: memory-bridge
-description: Convert, diff, sync, and lint durable AI agent memory and behavioral rules across Claude Code, Cursor, Codex, GitHub Copilot, Grok Bot/BOS, and portable Markdown. Use when the user asks to migrate, sync, inspect, compare, audit, or convert CLAUDE.md, MEMORY.md, .cursor/rules, .cursorrules, AGENTS.md, .github/copilot-instructions.md, or Grok Bot memory.
+description: Convert, diff, sync, and lint durable AI agent memory and behavioral rules across Claude Code, Cursor, Codex, GitHub Copilot, Windsurf, Cline/Roo Code, OpenClaw, Mem0, Grok Bot/BOS, and portable Markdown. Use when the user asks to migrate, sync, inspect, compare, audit, or convert CLAUDE.md, MEMORY.md, .cursor/rules, .cursorrules, AGENTS.md, .github/copilot-instructions.md, .windsurfrules, .clinerules, OpenClaw USER.md/SOUL.md, Mem0 JSON, or Grok Bot memory.
 license: MIT
 compatibility: Requires Node.js 20+. Run the CLI with `npx @syedbielal/membridge`, `npx skills add SyedMuhammedBilal/memory-bridge`, `npx github:SyedMuhammedBilal/memory-bridge`, `npm install -g @syedbielal/membridge`, or `node dist/cli.js` from a local checkout. The unscoped npm package named memory-bridge is a different tool.
 ---
@@ -136,7 +136,11 @@ Sync strategies:
 | `claude-code` | `CLAUDE.md`, `.claude/rules/*.md`, `MEMORY.md`, topic memory files |
 | `cursor` | `.cursor/rules/*.mdc` (keeps `description`, `globs`, `alwaysApply`) and `.cursorrules` |
 | `copilot` | `.github/copilot-instructions.md` and `.github/instructions/*.instructions.md` (keeps `applyTo`, `description`) |
+| `windsurf` | `.windsurfrules` and `.windsurf/rules/*.md` (keeps `trigger`, `description`, `globs`) |
+| `cline` | `.clinerules` (file or directory) and `.roo/rules/*.md` |
 | `codex` | `AGENTS.md` sectioned instructions and durable notes |
+| `openclaw` | `USER.md`, `SOUL.md`, `MEMORY.md`, and dated `memory/YYYY-MM-DD.md` logs |
+| `mem0` | Mem0 JSON memory exports (`memories[].memory`, `created_at`, `metadata`) |
 | `grok-bot` | Grok Bot / BOS memory: `user_profile`, `behavior`, `world`, `workstream`, `(learned YYYY-MM-DD)`, entity headers |
 | `markdown` | Portable `MEMORY.md` and markdown memory folders |
 | `json` | Canonical intermediate representation |

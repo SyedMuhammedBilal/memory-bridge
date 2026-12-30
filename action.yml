@@ -1,5 +1,5 @@
 name: membridge lint
-description: Lint durable agent memory files (CLAUDE.md, AGENTS.md, Cursor rules, Copilot instructions) with membridge.
+description: Lint durable agent memory files (CLAUDE.md, AGENTS.md, Cursor, Copilot, Windsurf, Cline, OpenClaw, Mem0) with membridge.
 author: Syed Belal
 branding:
   icon: check-circle
