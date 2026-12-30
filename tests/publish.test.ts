@@ -19,7 +19,7 @@ describe("npm publish bin entries", () => {
     ) as PackageManifest;
 
     assert.equal(manifest.name, "@syedbielal/membridge");
-    assert.equal(manifest.version, "0.3.1");
+    assert.equal(manifest.version, "0.4.0");
     assert.equal(manifest.publishConfig?.access, "public");
   });
 
