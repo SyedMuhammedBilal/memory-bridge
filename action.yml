@@ -1,40 +1,51 @@
-name: membridge lint
+name: Memory Bridge Lint
+author: 'Syed Belal'
 description: Lint durable agent memory files (CLAUDE.md, AGENTS.md, Cursor, Copilot, Windsurf, Cline, OpenClaw, Mem0) with membridge.
-author: Syed Belal
 branding:
   icon: check-circle
   color: blue
 inputs:
   path:
-    description: File or directory to lint.
+    description: File or directory to lint. Defaults to the repository root.
     required: false
     default: "."
   strict:
-    description: Fail the job when lint reports warnings.
+    description: Fail the job when lint reports warnings. Set to false to keep the job green on warnings.
     required: false
     default: "true"
   stale-days:
-    description: Optional inclusive stale-age threshold in days.
+    description: Inclusive stale-age threshold in days for lint --stale-days. Leave empty to skip the age check.
     required: false
     default: ""
   from:
-    description: Optional adapter name. When omitted, lint reads every strong tool format in the path.
+    description: Adapter name such as claude-code or grok-bot. When omitted, lint reads every strong tool format in the path.
     required: false
     default: ""
+outputs:
+  warnings:
+    description: Number of warning-severity lint findings.
+    value: ${{ steps.lint.outputs.warnings }}
+  info:
+    description: Number of info-severity lint findings.
+    value: ${{ steps.lint.outputs.info }}
+  findings:
+    description: Total number of lint findings (warnings and info).
+    value: ${{ steps.lint.outputs.findings }}
+  summary:
+    description: Compact JSON summary of lint counts.
+    value: ${{ steps.lint.outputs.summary }}
 runs:
   using: composite
   steps:
     - name: Lint agent memory
+      id: lint
       shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_STALE_DAYS: ${{ inputs.stale-days }}
+        INPUT_FROM: ${{ inputs.from }}
       run: |
-        args=(lint "${{ inputs.path }}" --format github)
-        if [ "${{ inputs.strict }}" = "true" ]; then
-          args+=(--strict)
-        fi
-        if [ -n "${{ inputs.stale-days }}" ]; then
-          args+=(--stale-days "${{ inputs.stale-days }}")
-        fi
-        if [ -n "${{ inputs.from }}" ]; then
-          args+=(--from "${{ inputs.from }}")
-        fi
-        node "${{ github.action_path }}/dist/cli.js" "${args[@]}"
+        action_path="${ACTION_PATH//\\//}"
+        bash "${action_path}/scripts/action-lint.sh"

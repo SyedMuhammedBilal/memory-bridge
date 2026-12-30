@@ -43,6 +43,7 @@
     "dist",
     "assets",
     "scripts/build.mjs",
+    "scripts/action-lint.sh",
     "action.yml",
     "SKILL.md",
     "README.md",
