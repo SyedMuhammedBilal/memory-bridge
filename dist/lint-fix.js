@@ -405,7 +405,7 @@ function documentFromPlanned(planned) {
             const entry = cloneEntry(item.entry);
             if (item.learnedAt)
                 entry.learnedAt = item.learnedAt;
-            return entry;
+            return Object.assign(entry, { lintAdapter: item.adapter });
         }),
     };
 }

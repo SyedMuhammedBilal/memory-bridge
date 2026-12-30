@@ -29,6 +29,12 @@ const NEGATIVE_GLOBAL = /\b(never|do not|don't|dont|avoid|disable|disabled|disli
 const POSITIVE_GLOBAL = /\b(always|prefer|prefers|use|uses|like|likes|enable|enabled|must)\b/gi;
 const PREFER = /\bprefers?\s+(.+)$/i;
 const GENERIC_ADAPTERS = new Set(["markdown", "json"]);
+function withLintAdapter(entry, adapter) {
+    return Object.assign(entry, { lintAdapter: adapter });
+}
+function lintAdapterKey(entry) {
+    return entry.lintAdapter ?? "";
+}
 export async function lintPath(inputPath, options = {}) {
     const loaded = await loadLintMemory(inputPath, options.from);
     const findings = lintDocument(loaded.document, {
@@ -172,7 +178,9 @@ export async function loadLintMemory(inputPath, from) {
     for (const adapterName of selected) {
         const adapter = getAdapter(adapterName);
         const parsed = adapter.parse(context);
-        entries.push(...parsed.entries);
+        for (const entry of parsed.entries) {
+            entries.push(withLintAdapter(entry, adapterName));
+        }
         for (const file of adapter.detect(context)?.files ?? [])
             files.add(file);
     }
@@ -204,7 +212,7 @@ export function selectLintAdapters(matches) {
 function findDuplicates(entries) {
     const groups = new Map();
     for (const entry of entries) {
-        const key = dedupeKey(entry.category, entry.content, entry.entity);
+        const key = `${lintAdapterKey(entry)}\0${dedupeKey(entry.category, entry.content, entry.entity)}`;
         const list = groups.get(key) ?? [];
         list.push(entry);
         groups.set(key, list);
@@ -239,6 +247,8 @@ function findNearDuplicates(entries) {
         for (let j = i + 1; j < entries.length; j += 1) {
             const right = entries[j];
             if (!right)
+                continue;
+            if (lintAdapterKey(left) !== lintAdapterKey(right))
                 continue;
             if (left.category !== right.category)
                 continue;

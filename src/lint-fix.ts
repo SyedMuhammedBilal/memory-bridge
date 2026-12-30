@@ -531,7 +531,7 @@ function documentFromPlanned(planned: PlannedOccurrence[]): MemoryDocument {
       .map((item) => {
         const entry = cloneEntry(item.entry);
         if (item.learnedAt) entry.learnedAt = item.learnedAt;
-        return entry;
+        return Object.assign(entry, { lintAdapter: item.adapter });
       }),
   };
 }

@@ -7,8 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-30
+
+### Fixed
+
+- `lint` no longer reports exact or near duplicates for identical rules that exist across different adapters after `sync`. Repeats inside the same adapter are still flagged, including `--strict`.
+
 ### Changed
 
+- Add the membridge logo at `assets/logo.png` and show it at the top of the README.
 - Prepare the GitHub Action for Marketplace: unique name, Marketplace branding, injection-safe inputs, lint count outputs, and a version-pinned README example.
 
 ## [0.3.0] - 2026-12-30
@@ -73,7 +80,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Canonical IR (`schemaVersion: "1.0"`) with detect, inspect, convert, diff, sync, and lint.
 - Adapters for Claude Code, Cursor, Codex, Grok Bot / BOS, portable Markdown, and canonical JSON.
 
-[Unreleased]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.1.1...v0.2.0

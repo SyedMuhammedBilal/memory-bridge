@@ -255,4 +255,72 @@ describe("lint", () => {
       ),
     );
   });
+
+  it("does not flag identical rules shared across different adapters", async () => {
+    const { tempDir, writeTree } = await import("./helpers.js");
+    const dir = await tempDir();
+    await writeTree(dir, {
+      ".cursor/rules/coding.mdc": `---
+description: Coding rules
+alwaysApply: true
+---
+
+## Behavior
+- (learned 2026-04-02) Always run npm test before opening a pull request.
+`,
+      "CLAUDE.md": `# CLAUDE.md
+
+## Behavior
+- (learned 2026-04-02) Always run npm test before opening a pull request.
+`,
+    });
+    const result = await lintPath(dir, { now: NOW });
+    assert.ok(result.adapters.includes("cursor"));
+    assert.ok(result.adapters.includes("claude-code"));
+    assert.equal(
+      result.findings.filter((finding) => finding.code === "duplicate").length,
+      0,
+    );
+    assert.equal(
+      result.findings.filter((finding) => finding.code === "near-duplicate")
+        .length,
+      0,
+    );
+  });
+
+  it("still flags identical rules repeated within the same adapter", async () => {
+    const { tempDir, writeTree } = await import("./helpers.js");
+    const dir = await tempDir();
+    await writeTree(dir, {
+      "CLAUDE.md": `# CLAUDE.md
+
+## Behavior
+- (learned 2026-04-02) Always run npm test before opening a pull request.
+`,
+      ".claude/rules/testing.md": `# Testing
+
+## Behavior
+- (learned 2026-04-02) Always run npm test before opening a pull request.
+`,
+      ".cursor/rules/coding.mdc": `---
+description: Coding rules
+alwaysApply: true
+---
+
+## Behavior
+- (learned 2026-04-02) Prefer TypeScript for backend services.
+`,
+    });
+    const result = await lintPath(dir, { now: NOW });
+    assert.ok(result.adapters.includes("claude-code"));
+    assert.ok(result.adapters.includes("cursor"));
+    const duplicates = result.findings.filter(
+      (finding) => finding.code === "duplicate",
+    );
+    assert.equal(duplicates.length, 1);
+    assert.match(
+      duplicates[0]?.message ?? "",
+      /Always run npm test before opening a pull request/,
+    );
+  });
 });

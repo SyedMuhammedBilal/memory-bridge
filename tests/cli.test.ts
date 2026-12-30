@@ -441,10 +441,60 @@ describe("CLI subprocess", () => {
     JSON.parse(formatJson.stdout);
   });
 
-  it("prints version 0.3.0", async () => {
+  it("prints version 0.3.1", async () => {
     const result = await runCli(["--version"]);
     assert.equal(result.code, 0);
-    assert.equal(result.stdout.trim(), "0.3.0");
+    assert.equal(result.stdout.trim(), "0.3.1");
+  });
+
+  it("reports no findings after syncing aligned Cursor and Claude Code rules", async () => {
+    const dir = await tempDir();
+    await writeTree(dir, {
+      ".cursor/rules/coding.mdc": `---
+description: Coding rules
+alwaysApply: true
+modified: 2026-04-02
+---
+
+## Behavior
+- Always run npm test before opening a pull request.
+- Prefer TypeScript for backend services.
+`,
+      "CLAUDE.md": `# CLAUDE.md
+
+## Behavior
+- (learned 2026-03-01) Never run npm test before opening a pull request.
+- (learned 2026-03-01) Prefer JavaScript for backend services.
+`,
+    });
+
+    const sync = await runCli(
+      [
+        "sync",
+        "--source",
+        dir,
+        "--target",
+        dir,
+        "--from",
+        "cursor",
+        "--to",
+        "claude-code",
+        "--strategy",
+        "prefer-source",
+        "--force",
+      ],
+      { cwd: dir },
+    );
+    assert.equal(sync.code, 0, sync.stderr);
+
+    const lint = await runCli(["lint", dir]);
+    assert.equal(lint.code, 0, lint.stderr);
+    assert.match(lint.stdout, /Findings: 0/);
+    assert.doesNotMatch(lint.stdout, /\[warn\] duplicate/);
+
+    const strict = await runCli(["lint", dir, "--strict"]);
+    assert.equal(strict.code, 0, strict.stderr);
+    assert.match(strict.stdout, /Findings: 0/);
   });
 
   it("creates a missing sync target when --to is provided", async () => {
