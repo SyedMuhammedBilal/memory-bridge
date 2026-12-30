@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Keep the README CI badge on Ubuntu and Windows. The macOS action smoke test now runs from a separate weekly and `workflow_dispatch` workflow so `macos-latest` runner queue timeouts cannot fail `ci.yml`.
+
 ## [0.3.1] - 2026-12-30
 
 ### Fixed

@@ -587,6 +587,27 @@ describe("GitHub Action Marketplace metadata", () => {
   });
 });
 
+describe("GitHub Actions CI workflows", () => {
+  it("keeps the badge CI action matrix on ubuntu and windows only", () => {
+    const ci = readFileSync(path.join(repoRoot, ".github", "workflows", "ci.yml"), "utf8");
+    assert.match(ci, /node-version: \[20, 22\]/);
+    assert.match(ci, /os: \[ubuntu-latest, windows-latest\]/);
+    assert.doesNotMatch(ci, /macos-latest/);
+  });
+
+  it("runs the macOS action smoke test on demand and weekly", () => {
+    const macos = readFileSync(
+      path.join(repoRoot, ".github", "workflows", "action-macos.yml"),
+      "utf8",
+    );
+    assert.match(macos, /workflow_dispatch:/);
+    assert.match(macos, /schedule:/);
+    assert.match(macos, /runs-on: macos-latest/);
+    assert.doesNotMatch(macos, /pull_request:/);
+    assert.doesNotMatch(macos, /^\s*push:/m);
+  });
+});
+
 describe("GitHub Action composite lint command", () => {
   it("emits GitHub annotations, writes count outputs, and stays green without warnings", async () => {
     const result = await runAction({

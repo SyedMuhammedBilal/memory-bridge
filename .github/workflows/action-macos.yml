@@ -1,0 +1,33 @@
+name: Action macOS
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Weekly Monday 06:00 UTC. Keep macOS off push/PR so runner queue
+    # timeouts cannot fail the README CI badge or block pull requests.
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  action:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - id: lint
+        uses: ./
+        with:
+          path: examples/grok-bot
+          from: grok-bot
+          strict: "false"
+      - name: Check action outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${{ steps.lint.outputs.warnings }}" = "0"
+          test "${{ steps.lint.outputs.findings }}" -ge 1
+          printf '%s\n' '${{ steps.lint.outputs.summary }}'
