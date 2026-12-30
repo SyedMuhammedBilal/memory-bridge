@@ -26,6 +26,13 @@ describe("codex adapter", () => {
     assert.equal(match?.adapter, "codex");
   });
 
+  it("does not claim Antigravity .agents/AGENTS.md", () => {
+    const match = codexAdapter.detect(
+      context([file(".agents/AGENTS.md", agents)]),
+    );
+    assert.equal(match, undefined);
+  });
+
   it("parses sections, dates, and entity headers", () => {
     const document = codexAdapter.parse(context([file("AGENTS.md", agents)]));
     const profile = document.entries.find((entry) => entry.category === "profile");

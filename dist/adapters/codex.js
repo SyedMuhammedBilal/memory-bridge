@@ -17,7 +17,7 @@ const SECTION_TITLES = {
 export const codexAdapter = {
     name: "codex",
     displayName: "Codex",
-    description: "Codex AGENTS.md sectioned instructions and durable notes.",
+    description: "Codex AGENTS.md sectioned instructions and durable notes. Antigravity .agents/AGENTS.md is handled by the antigravity adapter.",
     filePatterns: FILE_PATTERNS,
     detect(context) {
         const files = context.files.filter(isCodexFile);
@@ -91,7 +91,14 @@ export const codexAdapter = {
     },
 };
 function isCodexFile(file) {
-    const base = basenamePosix(normalizeRelative(file.relativePath)).toLowerCase();
-    return base === "agents.md" || base === "agents.override.md";
+    const relative = normalizeRelative(file.relativePath).toLowerCase();
+    const base = basenamePosix(relative);
+    if (base !== "agents.md" && base !== "agents.override.md")
+        return false;
+    // Antigravity owns `.agents/AGENTS.md`; Codex keeps root and other AGENTS.md files.
+    if (relative === ".agents/agents.md" || relative.endsWith("/.agents/agents.md")) {
+        return false;
+    }
+    return true;
 }
 //# sourceMappingURL=codex.js.map
