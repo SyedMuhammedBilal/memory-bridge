@@ -50,6 +50,7 @@ Adapters: json, mem0, claude-code, cursor, copilot, windsurf, cline, codex, open
 lint notes:
   Findings include each entry's source file and section.
   If --from is omitted and several tool formats are present (for example CLAUDE.md and AGENTS.md), lint reads all of them.
+  Identical rules that exist in different tools after sync are not reported as duplicates; repeats inside one tool still are.
   --stale-days must be a non-negative integer. An entry is stale when its age is greater than or equal to that value.
   --strict exits 1 when lint reports any warning. Info findings do not change the exit code.
   --json is an alias for --format json. --format github emits GitHub Actions workflow commands.
@@ -470,7 +471,7 @@ function readPackageVersion(): string {
   } catch {
     // Fall through to the release version when package.json cannot be read.
   }
-  return "0.3.0";
+  return "0.3.1";
 }
 
 main().catch((error: unknown) => {

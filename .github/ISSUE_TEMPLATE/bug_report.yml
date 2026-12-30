@@ -12,7 +12,7 @@ body:
     attributes:
       label: Version
       description: Output of `membridge --version`, or the `@syedbielal/membridge` package version.
-      placeholder: "0.3.0"
+      placeholder: "0.3.1"
     validations:
       required: true
   - type: dropdown
