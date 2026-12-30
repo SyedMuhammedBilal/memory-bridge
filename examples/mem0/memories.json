@@ -1,0 +1,80 @@
+{
+  "memories": [
+    {
+      "id": "mem0_profile_1",
+      "memory": "The maintainer is a staff engineer who prefers concise PR summaries.",
+      "created_at": "2026-03-12T00:00:00.000Z",
+      "user_id": "harborlight",
+      "categories": ["profile"],
+      "metadata": {
+        "tags": ["maintainer"]
+      }
+    },
+    {
+      "id": "mem0_profile_2",
+      "memory": "The team works in America/Los_Angeles.",
+      "user_id": "harborlight",
+      "categories": ["profile"],
+      "metadata": {}
+    },
+    {
+      "id": "mem0_behavior_1",
+      "memory": "Always run `npm test` before opening a pull request.",
+      "created_at": "2026-04-02T00:00:00.000Z",
+      "user_id": "harborlight",
+      "categories": ["behavior"],
+      "metadata": {}
+    },
+    {
+      "id": "mem0_behavior_2",
+      "memory": "Use named exports. Do not add default exports.",
+      "user_id": "harborlight",
+      "categories": ["behavior"],
+      "metadata": {}
+    },
+    {
+      "id": "mem0_behavior_3",
+      "memory": "Never commit secrets or `.env` files.",
+      "user_id": "harborlight",
+      "categories": ["behavior"],
+      "metadata": {}
+    },
+    {
+      "id": "mem0_world_1",
+      "memory": "Harborlight invoices are generated nightly at 02:00 UTC.",
+      "created_at": "2026-05-20T00:00:00.000Z",
+      "user_id": "harborlight",
+      "categories": ["world"],
+      "metadata": {
+        "entityKind": "Project",
+        "entityName": "Harborlight"
+      }
+    },
+    {
+      "id": "mem0_world_2",
+      "memory": "Priya Shah owns the billing ledger and reviews invoice PRs.",
+      "created_at": "2026-06-01T00:00:00.000Z",
+      "user_id": "harborlight",
+      "categories": ["world"],
+      "metadata": {
+        "entityKind": "Person",
+        "entityName": "Priya Shah"
+      }
+    },
+    {
+      "id": "mem0_workstream_1",
+      "memory": "Migrating Harborlight memories from Claude Code to other agents.",
+      "created_at": "2026-12-20T00:00:00.000Z",
+      "user_id": "harborlight",
+      "categories": ["workstream"],
+      "metadata": {}
+    },
+    {
+      "id": "mem0_note_1",
+      "memory": "Demo codeword for conversion checks is `violet-kestrel`.",
+      "user_id": "harborlight",
+      "categories": ["note"],
+      "metadata": {}
+    }
+  ]
+}

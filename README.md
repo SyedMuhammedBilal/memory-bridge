@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <strong>Move durable agent memory and rules between Claude Code, Cursor, Codex, GitHub Copilot, Grok Bot / BOS, and Markdown — without losing dates, categories, or provenance.</strong>
+  <strong>Move durable agent memory and rules between Claude Code, Cursor, Codex, GitHub Copilot, Windsurf, Cline / Roo Code, OpenClaw, Mem0, Grok Bot / BOS, and Markdown — without losing dates, categories, or provenance.</strong>
 </p>
 
 <p align="center">
@@ -62,6 +62,10 @@ Every agent stores standing instructions and learned facts in a different shape:
 - Cursor uses `.cursor/rules/*.mdc` with YAML frontmatter, plus legacy `.cursorrules`.
 - Codex uses sectioned `AGENTS.md`.
 - GitHub Copilot uses `.github/copilot-instructions.md` and path-scoped `.github/instructions/*.instructions.md`.
+- Windsurf uses `.windsurfrules` and `.windsurf/rules/*.md` with `trigger`, `description`, and `globs` frontmatter.
+- Cline / Roo Code use `.clinerules` (file or directory) and `.roo/rules/*.md`.
+- OpenClaw uses `USER.md`, `SOUL.md`, `MEMORY.md`, and dated `memory/YYYY-MM-DD.md` logs.
+- Mem0 uses JSON exports with `memories[].memory`, `created_at`, `metadata`, and `categories`.
 - Grok Bot / BOS use `user_profile`, `behavior`, `world`, and `workstream` facts with `(learned YYYY-MM-DD)` dates and entity headers.
 - Portable notes often live in a plain `MEMORY.md`.
 
@@ -73,6 +77,10 @@ flowchart LR
   CU[Cursor] --> IR
   CX[Codex] --> IR
   CP[GitHub Copilot] --> IR
+  WS[Windsurf] --> IR
+  CL[Cline and Roo Code] --> IR
+  OC[OpenClaw] --> IR
+  M0[Mem0] --> IR
   GB[Grok Bot and BOS] --> IR
   MD[Markdown] --> IR
   IR --> T[Any target adapter]
@@ -311,6 +319,10 @@ The same facts convert to Cursor rules, Claude Code memory, portable Markdown, o
 | `cursor` | `.cursor/rules/*.mdc` with YAML frontmatter (`description`, `globs`, `alwaysApply`) and legacy `.cursorrules` |
 | `codex` | `AGENTS.md` / `AGENTS.override.md` with sectioned instructions and durable notes |
 | `copilot` | `.github/copilot-instructions.md` and path-scoped `.github/instructions/*.instructions.md` (`applyTo`, `description`) |
+| `windsurf` | `.windsurfrules` and `.windsurf/rules/*.md` (keeps `trigger`, `description`, `globs`) |
+| `cline` | `.clinerules` (file or `.clinerules/*.md`) and Roo Code `.roo/rules/*.md` |
+| `openclaw` | `USER.md`, `SOUL.md`, `MEMORY.md`, and dated `memory/YYYY-MM-DD.md` logs |
+| `mem0` | Mem0 JSON exports (`memories[].memory`, `created_at`, `metadata`, `categories`, `user_id`) |
 | `grok-bot` | Grok Bot / BOS durable memory: `user_profile`, `behavior`, `world`, `workstream`, `(learned YYYY-MM-DD)` dates, entity headers |
 | `markdown` | Portable `MEMORY.md` and `memory/` or `memories/` folders |
 | `json` | Canonical memory-bridge IR (`schemaVersion: "1.0"`) |
@@ -372,14 +384,7 @@ memory-bridge list-adapters
 
 ## Good First PRs
 
-These adapter tickets are open and labeled `good first issue`. Each one is a self-contained adapter:
-
-- [#2 Add Windsurf adapter](https://github.com/SyedMuhammedBilal/memory-bridge/issues/2)
-- [#3 Add Cline / Roo Code adapter](https://github.com/SyedMuhammedBilal/memory-bridge/issues/3)
-- [#4 Add OpenClaw memory adapter](https://github.com/SyedMuhammedBilal/memory-bridge/issues/4)
-- [#5 Add Mem0 JSON export/import adapter](https://github.com/SyedMuhammedBilal/memory-bridge/issues/5)
-
-Also welcome: better round-trip fidelity for existing adapters, extra fixtures under `examples/`, and docs that show a real migration.
+Welcome contributions: better round-trip fidelity for existing adapters, extra fixtures under `examples/`, and docs that show a real migration.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, adapter rules, and the PR checklist.
 

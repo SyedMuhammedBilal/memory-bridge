@@ -27,6 +27,10 @@ const TEXT_BASENAMES = new Set([
     "agents.override.md",
     ".cursorrules",
     "cursorrules",
+    ".windsurfrules",
+    "windsurfrules",
+    ".clinerules",
+    "clinerules",
 ]);
 const MAX_FILE_BYTES = 1_000_000;
 export async function collectInput(inputPath) {
