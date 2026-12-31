@@ -182,6 +182,7 @@ describe("CLI subprocess", () => {
     assert.match(result.stdout, /antigravity/);
     assert.match(result.stdout, /diff --left/);
     assert.match(result.stdout, /sync --source/);
+    assert.match(result.stdout, /--fail-on-conflict/);
     assert.match(result.stdout, /lint <path>/);
     assert.match(result.stdout, /--strict/);
     assert.match(result.stdout, /--stale-days/);
@@ -516,5 +517,232 @@ modified: 2026-04-02
     assert.equal(result.code, 0);
     const written = await readFile(path.join(target, "AGENTS.md"), "utf8");
     assert.match(written, /Priya Shah/);
+  });
+
+  it("fails on conflict without writing target files, even with --force", async () => {
+    const dir = await tempDir();
+    const source = path.join(dir, "source");
+    const target = path.join(dir, "target");
+    await writeTree(source, {
+      "CLAUDE.md": `# CLAUDE.md
+
+## Behavior
+- Always run npm test before opening a pull request.
+`,
+    });
+    const originalTarget = `# AGENTS.md
+
+## Behavior
+- Never run npm test before opening a pull request.
+`;
+    await writeTree(target, { "AGENTS.md": originalTarget });
+
+    const blocked = await runCli([
+      "sync",
+      "--source",
+      source,
+      "--target",
+      target,
+      "--from",
+      "claude-code",
+      "--to",
+      "codex",
+      "--fail-on-conflict",
+      "--force",
+    ]);
+    assert.equal(blocked.code, 1);
+    assert.match(blocked.stdout, /CLAUDE\.md/);
+    assert.match(blocked.stdout, /AGENTS\.md/);
+    assert.match(blocked.stdout, /Always run npm test before opening a pull request/);
+    assert.match(blocked.stdout, /Never run npm test before opening a pull request/);
+    assert.match(blocked.stdout, /--fail-on-conflict/);
+    assert.equal(await readFile(path.join(target, "AGENTS.md"), "utf8"), originalTarget);
+  });
+
+  it("emits structured conflicts in json and leaves the target unchanged", async () => {
+    const dir = await tempDir();
+    const source = path.join(dir, "source");
+    const target = path.join(dir, "target");
+    await writeTree(source, {
+      "CLAUDE.md": `# CLAUDE.md
+
+## World
+
+### Project: Harborlight
+- Harborlight invoices are generated nightly at 02:00 UTC.
+`,
+    });
+    const originalTarget = `# AGENTS.md
+
+## World
+
+### Project: Harborlight
+- Harborlight invoices are generated nightly at 03:00 UTC.
+`;
+    await writeTree(target, { "AGENTS.md": originalTarget });
+
+    const result = await runCli([
+      "sync",
+      "--source",
+      source,
+      "--target",
+      target,
+      "--from",
+      "claude-code",
+      "--to",
+      "codex",
+      "--fail-on-conflict",
+      "--force",
+      "--json",
+    ]);
+    assert.equal(result.code, 1);
+    const parsed = JSON.parse(result.stdout) as {
+      failOnConflict: boolean;
+      conflicts: Array<{
+        reason: string;
+        source: { path: string; content: string; section?: string };
+        target: { path: string; content: string; section?: string };
+      }>;
+    };
+    assert.equal(parsed.failOnConflict, true);
+    assert.ok(parsed.conflicts.length >= 1);
+    assert.match(parsed.conflicts[0]?.source.path ?? "", /CLAUDE\.md$/);
+    assert.match(parsed.conflicts[0]?.target.path ?? "", /AGENTS\.md$/);
+    assert.match(parsed.conflicts[0]?.source.content ?? "", /02:00/);
+    assert.match(parsed.conflicts[0]?.target.content ?? "", /03:00/);
+    assert.equal(await readFile(path.join(target, "AGENTS.md"), "utf8"), originalTarget);
+  });
+
+  it("syncs normally with --fail-on-conflict when no conflicts exist", async () => {
+    const dir = await tempDir();
+    const source = path.join(dir, "source");
+    const target = path.join(dir, "target");
+    await writeTree(source, {
+      "MEMORY.md": `# Memory
+
+## Behavior
+
+- Use named exports.
+`,
+    });
+    await writeTree(target, {
+      "MEMORY.md": `# Memory
+
+## Profile
+
+- The team works in America/Los_Angeles.
+`,
+    });
+
+    const result = await runCli([
+      "sync",
+      "--source",
+      source,
+      "--target",
+      target,
+      "--from",
+      "markdown",
+      "--to",
+      "markdown",
+      "--fail-on-conflict",
+      "--force",
+    ]);
+    assert.equal(result.code, 0, result.stderr);
+    const afterBehavior = await readFile(path.join(target, "memory/behavior.md"), "utf8");
+    const afterProfile = await readFile(path.join(target, "memory/profile.md"), "utf8");
+    assert.match(afterBehavior, /named exports/);
+    assert.match(afterProfile, /Los_Angeles/);
+  });
+
+  it("keeps default merge and prefer-source behavior without --fail-on-conflict", async () => {
+    const dir = await tempDir();
+    const source = path.join(dir, "source");
+    const mergeTarget = path.join(dir, "merge-target");
+    const preferTarget = path.join(dir, "prefer-target");
+    const preferTargetSide = path.join(dir, "prefer-target-side");
+    await writeTree(source, {
+      "MEMORY.md": `# Memory
+
+## World
+
+### Project: Harborlight
+- Harborlight invoices are generated nightly at 02:00 UTC.
+`,
+    });
+    const targetFiles = {
+      "MEMORY.md": `# Memory
+
+## World
+
+### Project: Harborlight
+- Harborlight invoices are generated nightly at 03:00 UTC.
+`,
+    };
+    await writeTree(mergeTarget, targetFiles);
+    await writeTree(preferTarget, targetFiles);
+    await writeTree(preferTargetSide, targetFiles);
+
+    const merged = await runCli([
+      "sync",
+      "--source",
+      source,
+      "--target",
+      mergeTarget,
+      "--from",
+      "markdown",
+      "--to",
+      "markdown",
+      "--strategy",
+      "merge",
+      "--force",
+    ]);
+    assert.equal(merged.code, 0, merged.stderr);
+    const mergedWorld = await readFile(path.join(mergeTarget, "memory/world.md"), "utf8");
+    assert.match(mergedWorld, /02:00/);
+    assert.match(mergedWorld, /03:00/);
+
+    const preferred = await runCli([
+      "sync",
+      "--source",
+      source,
+      "--target",
+      preferTarget,
+      "--from",
+      "markdown",
+      "--to",
+      "markdown",
+      "--strategy",
+      "prefer-source",
+      "--force",
+    ]);
+    assert.equal(preferred.code, 0, preferred.stderr);
+    const preferredWorld = await readFile(
+      path.join(preferTarget, "memory/world.md"),
+      "utf8",
+    );
+    assert.match(preferredWorld, /02:00/);
+    assert.equal(preferredWorld.includes("03:00"), false);
+
+    const preferTargetResult = await runCli([
+      "sync",
+      "--source",
+      source,
+      "--target",
+      preferTargetSide,
+      "--from",
+      "markdown",
+      "--to",
+      "markdown",
+      "--strategy",
+      "prefer-target",
+      "--force",
+    ]);
+    assert.equal(preferTargetResult.code, 0, preferTargetResult.stderr);
+    const keptTargetWorld = await readFile(
+      path.join(preferTargetSide, "memory/world.md"),
+      "utf8",
+    );
+    assert.match(keptTargetWorld, /03:00/);
+    assert.equal(keptTargetWorld.includes("02:00"), false);
   });
 });

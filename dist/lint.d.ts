@@ -43,6 +43,7 @@ export declare function loadLintMemory(inputPath: string, from?: string): Promis
 export declare function selectLintAdapters(matches: DetectMatch[]): string[];
 export declare function isPlaceholderNoise(content: string): boolean;
 export declare function entriesContradict(left: MemoryEntry, right: MemoryEntry): boolean;
+export declare function entryContradictionReason(left: MemoryEntry, right: MemoryEntry): string | undefined;
 export type LintFormat = "text" | "json" | "github";
 export declare function isLintFormat(value: string): value is LintFormat;
 export declare function formatLintGithub(result: LintResult): string;

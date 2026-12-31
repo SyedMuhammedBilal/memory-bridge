@@ -10,7 +10,7 @@ import { formatDryRun, writeRenderedFiles } from "./io.js";
 import { formatLint, formatLintGithub, isLintFormat, lintPath, } from "./lint.js";
 import { formatLintFix, lintFixPath } from "./lint-fix.js";
 import { listAdapters } from "./registry.js";
-import { formatSync, isSyncStrategy, syncMemory, targetHasExistingFiles, } from "./sync.js";
+import { formatSync, formatSyncConflicts, isSyncStrategy, syncMemory, targetHasExistingFiles, } from "./sync.js";
 const VERSION = readPackageVersion();
 const HELP = `membridge — convert durable AI agent memory across ecosystems
 (alias: memory-bridge)
@@ -20,7 +20,7 @@ Usage:
   membridge inspect <path> [--from <adapter>] [--json]
   membridge convert --from <adapter> --to <adapter> --input <path> [--output <path>] [--dry-run] [--force] [--json]
   membridge diff --left <path> --right <path> [--left-from <adapter>] [--right-from <adapter>] [--json]
-  membridge sync --source <path> --target <path> [--from <adapter>] [--to <adapter>] [--strategy merge|prefer-source|prefer-target] [--dry-run] [--force] [--json]
+  membridge sync --source <path> --target <path> [--from <adapter>] [--to <adapter>] [--strategy merge|prefer-source|prefer-target] [--fail-on-conflict] [--dry-run] [--force] [--json]
   membridge lint <path> [--from <adapter>] [--stale-days <n>] [--strict] [--fix] [--dry-run] [--force] [--json] [--format text|json|github]
   membridge list-adapters
   membridge --help
@@ -36,6 +36,12 @@ lint notes:
   --strict exits 1 when lint reports any warning. Info findings do not change the exit code.
   --json is an alias for --format json. --format github emits GitHub Actions workflow commands.
   --fix collapses exact/near duplicates and strips placeholder noise. Preview with --dry-run; writing requires --force.
+
+sync notes:
+  --fail-on-conflict stops before writing when source and target contain conflicting rules.
+  Conflicting pairs are printed for human review, including file paths, sections, reasons, and both rule contents.
+  --fail-on-conflict still refuses to write when --force is also passed. Exit code is 1 on conflict and 0 when no conflicts exist.
+  Without --fail-on-conflict, merge, prefer-source, and prefer-target keep their existing behavior.
 `;
 async function main() {
     const parsed = parseArgs(process.argv.slice(2));
@@ -191,16 +197,33 @@ async function runSync(parsed) {
     if (!isSyncStrategy(strategyFlag)) {
         throw new Error(`Unknown sync strategy "${strategyFlag}". Use merge, prefer-source, or prefer-target.`);
     }
+    const failOnConflict = Boolean(parsed.flags["fail-on-conflict"]);
     const result = await syncMemory({
         source,
         target,
         from: stringFlag(parsed, "from"),
         to: stringFlag(parsed, "to"),
         strategy: strategyFlag,
+        failOnConflict,
     });
     const dryRun = Boolean(parsed.flags["dry-run"]);
     const force = Boolean(parsed.flags.force);
     const asJson = Boolean(parsed.flags.json);
+    const conflicts = result.conflicts ?? [];
+    if (failOnConflict && conflicts.length > 0) {
+        if (asJson) {
+            process.stdout.write(`${JSON.stringify({
+                ...result,
+                dryRun,
+                failOnConflict: true,
+            }, null, 2)}\n`);
+        }
+        else {
+            process.stdout.write(formatSyncConflicts(result));
+        }
+        process.exitCode = 1;
+        return;
+    }
     const exists = await targetHasExistingFiles(target, result.files);
     if (!dryRun && exists && !force) {
         throw new Error(`Refusing to overwrite existing files in ${target}. Pass --dry-run to preview or --force to replace them.`);

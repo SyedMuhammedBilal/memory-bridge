@@ -121,11 +121,18 @@ membridge convert --from <adapter> --to <adapter> --input <path> --output <path>
 membridge sync --source <path> --target <path> --strategy merge --force
 ```
 
+If source and target may disagree, run a human-review sync first. `--fail-on-conflict` prints each conflicting pair and exits 1 without writing, even when `--force` is also passed:
+
+```bash
+membridge sync --source <path> --target <path> --from <adapter> --to <adapter> --fail-on-conflict --json
+```
+
 Sync strategies:
 
 - `merge` (default): keep unique entries from both sides and deduplicate deterministically
 - `prefer-source`: on conflicting keys/entities, keep the source fact
 - `prefer-target`: on conflicting keys/entities, keep the target fact
+- `--fail-on-conflict`: do not apply any strategy write when conflicting rule pairs exist; review the printed pairs first
 
 7. Re-inspect the output and tell the user what was preserved: dates, categories, entities, and provenance.
 
@@ -152,6 +159,7 @@ Run `membridge list-adapters` for the current registry.
 
 - Never overwrite existing files unless the user explicitly wants that and you pass `--force`.
 - Prefer `--dry-run` and show the preview.
+- Prefer `sync --fail-on-conflict` when source and target rules may disagree. Show both sides and ask the user; do not write, even with `--force`, until the conflict is resolved.
 - Keep `(learned YYYY-MM-DD)` dates when the source has them.
 - Keep categories (`profile`, `behavior`, `world`, `workstream`, `note`) instead of flattening everything into generic notes.
 - Keep original `source.adapter`, `source.path`, and `source.section` across conversions. Adapters store that provenance in HTML comments and restore it on read.
@@ -178,4 +186,4 @@ Every conversion goes through:
 }
 ```
 
-Use `--json` when another tool needs the intermediate representation, a diff, a sync plan, or lint findings.
+Use `--json` when another tool needs the intermediate representation, a diff, a sync plan, conflict pairs, or lint findings.

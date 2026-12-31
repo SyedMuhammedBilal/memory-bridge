@@ -474,9 +474,12 @@ export function isPlaceholderNoise(content) {
     return VAGUE_EXACT.test(trimmed) || /^\(none\)$/i.test(trimmed);
 }
 export function entriesContradict(left, right) {
+    return entryContradictionReason(left, right) !== undefined;
+}
+export function entryContradictionReason(left, right) {
     if (!sameContradictionScope(left, right))
-        return false;
-    return contradictionReason(left.content, right.content) !== undefined;
+        return undefined;
+    return contradictionReason(left.content, right.content);
 }
 function isVague(content) {
     if (VAGUE_EXACT.test(content))

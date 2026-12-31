@@ -2,6 +2,7 @@ import { stat } from "node:fs/promises";
 import path from "node:path";
 import { dedupeKey } from "./ids.js";
 import { pathExists } from "./io.js";
+import { entryContradictionReason } from "./lint.js";
 import { documentOf, loadMemory } from "./load.js";
 import { normalizeDocument } from "./normalize.js";
 import { getAdapter } from "./registry.js";
@@ -24,7 +25,9 @@ export async function syncMemory(options) {
         : emptyTarget(options.target, options.to);
     const toName = options.to ?? target.adapter;
     const to = getAdapter(toName);
-    const merged = mergeDocuments(documentOf(source), documentOf(target), strategy);
+    const sourceDocument = documentOf(source);
+    const targetDocument = documentOf(target);
+    const merged = mergeDocuments(sourceDocument, targetDocument, strategy);
     const rendered = to.render(merged.document);
     const sourceKeys = new Set(source.normalized.document.entries.map((entry) => dedupeKey(entry.category, entry.content, entry.entity)));
     const targetKeys = new Set(target.normalized.document.entries.map((entry) => dedupeKey(entry.category, entry.content, entry.entity)));
@@ -39,7 +42,7 @@ export async function syncMemory(options) {
         if (resultKeys.has(key))
             keptFromTarget += 1;
     }
-    return {
+    const result = {
         source: {
             adapter: source.adapter,
             path: source.path,
@@ -59,6 +62,15 @@ export async function syncMemory(options) {
         conflictsResolved: merged.conflictsResolved,
         duplicatesRemoved: merged.duplicatesRemoved,
     };
+    if (options.failOnConflict) {
+        result.conflicts = findSyncConflicts(sourceDocument, targetDocument, {
+            sourcePath: source.path,
+            targetPath: target.path,
+            sourceIsFile: await pathIsFile(source.path),
+            targetIsFile: targetExists ? await pathIsFile(target.path) : false,
+        });
+    }
+    return result;
 }
 export function mergeDocuments(source, target, strategy) {
     if (strategy === "merge") {
@@ -89,6 +101,49 @@ export function mergeDocuments(source, target, strategy) {
         conflictsResolved: conflicts.length,
         duplicatesRemoved: countDuplicates(normalized.duplicates),
     };
+}
+export function findSyncConflicts(source, target, roots) {
+    const conflicts = [];
+    const seen = new Set();
+    const similar = findConflicts(source.entries, target.entries);
+    for (const pair of similar) {
+        const contradiction = entryContradictionReason(pair.preferred, pair.other);
+        addConflict(conflicts, seen, pair.preferred, pair.other, contradiction ?? "edited or similar rule on the same topic", roots);
+    }
+    for (const left of source.entries) {
+        for (const right of target.entries) {
+            if (dedupeKey(left.category, left.content, left.entity) ===
+                dedupeKey(right.category, right.content, right.entity)) {
+                continue;
+            }
+            const reason = entryContradictionReason(left, right);
+            if (!reason)
+                continue;
+            addConflict(conflicts, seen, left, right, reason, roots);
+        }
+    }
+    return conflicts;
+}
+export function formatSyncConflicts(result) {
+    const conflicts = result.conflicts ?? [];
+    const lines = [
+        `Sync ${result.source.path} (${result.source.adapter}) → ${result.target.path} (${result.to})`,
+        `Strategy: ${result.strategy}`,
+        `Conflicts: ${conflicts.length}`,
+        "Refusing to write because --fail-on-conflict found conflicting rules.",
+        "Review each pair, resolve the conflict, then re-run sync.",
+        "",
+    ];
+    conflicts.forEach((conflict, index) => {
+        lines.push(`Conflict ${index + 1}: ${conflict.reason}`);
+        lines.push(`  source: ${formatConflictSide(conflict.source)}`);
+        lines.push(`    ${conflict.source.content}`);
+        lines.push(`  target: ${formatConflictSide(conflict.target)}`);
+        lines.push(`    ${conflict.target.content}`);
+        if (index < conflicts.length - 1)
+            lines.push("");
+    });
+    return `${lines.join("\n")}\n`;
 }
 export function formatSync(result, dryRun) {
     const lines = [
@@ -133,6 +188,44 @@ function emptyTarget(targetPath, to) {
             duplicates: [],
         },
     };
+}
+async function pathIsFile(targetPath) {
+    try {
+        return (await stat(targetPath)).isFile();
+    }
+    catch {
+        return false;
+    }
+}
+function addConflict(conflicts, seen, source, target, reason, roots) {
+    const key = `${source.id}|${target.id}`;
+    if (seen.has(key))
+        return;
+    seen.add(key);
+    conflicts.push({
+        reason,
+        source: conflictSide(source, roots.sourcePath, roots.sourceIsFile === true),
+        target: conflictSide(target, roots.targetPath, roots.targetIsFile === true),
+    });
+}
+function conflictSide(entry, root, rootIsFile) {
+    const relative = entry.source?.path;
+    const filePath = relative
+        ? rootIsFile
+            ? root
+            : path.join(root, relative)
+        : root;
+    const side = {
+        id: entry.id,
+        content: entry.content,
+        path: filePath,
+    };
+    if (entry.source?.section)
+        side.section = entry.source.section;
+    return side;
+}
+function formatConflictSide(side) {
+    return side.section ? `${side.path} # ${side.section}` : side.path;
 }
 function findConflicts(preferred, other) {
     const preferredKeys = new Set(preferred.map((entry) => dedupeKey(entry.category, entry.content, entry.entity)));

@@ -8,6 +8,18 @@ export interface SyncOptions {
     from?: string;
     to?: string;
     strategy?: SyncStrategy;
+    failOnConflict?: boolean;
+}
+export interface SyncConflictSide {
+    id: string;
+    content: string;
+    path: string;
+    section?: string;
+}
+export interface SyncConflict {
+    reason: string;
+    source: SyncConflictSide;
+    target: SyncConflictSide;
 }
 export interface SyncResult {
     source: {
@@ -28,6 +40,7 @@ export interface SyncResult {
     keptFromTarget: number;
     conflictsResolved: number;
     duplicatesRemoved: number;
+    conflicts?: SyncConflict[];
 }
 export declare function isSyncStrategy(value: string): value is SyncStrategy;
 export declare function syncMemory(options: SyncOptions): Promise<SyncResult>;
@@ -36,6 +49,13 @@ export declare function mergeDocuments(source: MemoryDocument, target: MemoryDoc
     conflictsResolved: number;
     duplicatesRemoved: number;
 };
+export declare function findSyncConflicts(source: MemoryDocument, target: MemoryDocument, roots: {
+    sourcePath: string;
+    targetPath: string;
+    sourceIsFile?: boolean;
+    targetIsFile?: boolean;
+}): SyncConflict[];
+export declare function formatSyncConflicts(result: SyncResult): string;
 export declare function formatSync(result: SyncResult, dryRun: boolean): string;
 export declare function targetHasExistingFiles(targetPath: string, files: RenderedFile[]): Promise<boolean>;
 //# sourceMappingURL=sync.d.ts.map
