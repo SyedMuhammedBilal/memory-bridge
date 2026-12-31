@@ -3,6 +3,7 @@ import path from "node:path";
 import type { RenderedFile } from "./adapter.js";
 import { dedupeKey } from "./ids.js";
 import { pathExists } from "./io.js";
+import { entryContradictionReason } from "./lint.js";
 import { documentOf, loadMemory } from "./load.js";
 import { normalizeDocument } from "./normalize.js";
 import { getAdapter } from "./registry.js";
@@ -27,6 +28,20 @@ export interface SyncOptions {
   from?: string;
   to?: string;
   strategy?: SyncStrategy;
+  failOnConflict?: boolean;
+}
+
+export interface SyncConflictSide {
+  id: string;
+  content: string;
+  path: string;
+  section?: string;
+}
+
+export interface SyncConflict {
+  reason: string;
+  source: SyncConflictSide;
+  target: SyncConflictSide;
 }
 
 export interface SyncResult {
@@ -40,6 +55,7 @@ export interface SyncResult {
   keptFromTarget: number;
   conflictsResolved: number;
   duplicatesRemoved: number;
+  conflicts?: SyncConflict[];
 }
 
 export function isSyncStrategy(value: string): value is SyncStrategy {
@@ -56,11 +72,9 @@ export async function syncMemory(options: SyncOptions): Promise<SyncResult> {
 
   const toName = options.to ?? target.adapter;
   const to = getAdapter(toName);
-  const merged = mergeDocuments(
-    documentOf(source),
-    documentOf(target),
-    strategy,
-  );
+  const sourceDocument = documentOf(source);
+  const targetDocument = documentOf(target);
+  const merged = mergeDocuments(sourceDocument, targetDocument, strategy);
   const rendered = to.render(merged.document);
 
   const sourceKeys = new Set(
@@ -88,7 +102,7 @@ export async function syncMemory(options: SyncOptions): Promise<SyncResult> {
     if (resultKeys.has(key)) keptFromTarget += 1;
   }
 
-  return {
+  const result: SyncResult = {
     source: {
       adapter: source.adapter,
       path: source.path,
@@ -108,6 +122,17 @@ export async function syncMemory(options: SyncOptions): Promise<SyncResult> {
     conflictsResolved: merged.conflictsResolved,
     duplicatesRemoved: merged.duplicatesRemoved,
   };
+
+  if (options.failOnConflict) {
+    result.conflicts = findSyncConflicts(sourceDocument, targetDocument, {
+      sourcePath: source.path,
+      targetPath: target.path,
+      sourceIsFile: await pathIsFile(source.path),
+      targetIsFile: targetExists ? await pathIsFile(target.path) : false,
+    });
+  }
+
+  return result;
 }
 
 export function mergeDocuments(
@@ -149,6 +174,70 @@ export function mergeDocuments(
     conflictsResolved: conflicts.length,
     duplicatesRemoved: countDuplicates(normalized.duplicates),
   };
+}
+
+export function findSyncConflicts(
+  source: MemoryDocument,
+  target: MemoryDocument,
+  roots: {
+    sourcePath: string;
+    targetPath: string;
+    sourceIsFile?: boolean;
+    targetIsFile?: boolean;
+  },
+): SyncConflict[] {
+  const conflicts: SyncConflict[] = [];
+  const seen = new Set<string>();
+
+  const similar = findConflicts(source.entries, target.entries);
+  for (const pair of similar) {
+    const contradiction = entryContradictionReason(pair.preferred, pair.other);
+    addConflict(
+      conflicts,
+      seen,
+      pair.preferred,
+      pair.other,
+      contradiction ?? "edited or similar rule on the same topic",
+      roots,
+    );
+  }
+
+  for (const left of source.entries) {
+    for (const right of target.entries) {
+      if (
+        dedupeKey(left.category, left.content, left.entity) ===
+        dedupeKey(right.category, right.content, right.entity)
+      ) {
+        continue;
+      }
+      const reason = entryContradictionReason(left, right);
+      if (!reason) continue;
+      addConflict(conflicts, seen, left, right, reason, roots);
+    }
+  }
+
+  return conflicts;
+}
+
+export function formatSyncConflicts(result: SyncResult): string {
+  const conflicts = result.conflicts ?? [];
+  const lines = [
+    `Sync ${result.source.path} (${result.source.adapter}) → ${result.target.path} (${result.to})`,
+    `Strategy: ${result.strategy}`,
+    `Conflicts: ${conflicts.length}`,
+    "Refusing to write because --fail-on-conflict found conflicting rules.",
+    "Review each pair, resolve the conflict, then re-run sync.",
+    "",
+  ];
+  conflicts.forEach((conflict, index) => {
+    lines.push(`Conflict ${index + 1}: ${conflict.reason}`);
+    lines.push(`  source: ${formatConflictSide(conflict.source)}`);
+    lines.push(`    ${conflict.source.content}`);
+    lines.push(`  target: ${formatConflictSide(conflict.target)}`);
+    lines.push(`    ${conflict.target.content}`);
+    if (index < conflicts.length - 1) lines.push("");
+  });
+  return `${lines.join("\n")}\n`;
 }
 
 export function formatSync(result: SyncResult, dryRun: boolean): string {
@@ -197,6 +286,61 @@ function emptyTarget(targetPath: string, to?: string) {
       duplicates: [],
     },
   };
+}
+
+async function pathIsFile(targetPath: string): Promise<boolean> {
+  try {
+    return (await stat(targetPath)).isFile();
+  } catch {
+    return false;
+  }
+}
+
+function addConflict(
+  conflicts: SyncConflict[],
+  seen: Set<string>,
+  source: MemoryEntry,
+  target: MemoryEntry,
+  reason: string,
+  roots: {
+    sourcePath: string;
+    targetPath: string;
+    sourceIsFile?: boolean;
+    targetIsFile?: boolean;
+  },
+): void {
+  const key = `${source.id}|${target.id}`;
+  if (seen.has(key)) return;
+  seen.add(key);
+  conflicts.push({
+    reason,
+    source: conflictSide(source, roots.sourcePath, roots.sourceIsFile === true),
+    target: conflictSide(target, roots.targetPath, roots.targetIsFile === true),
+  });
+}
+
+function conflictSide(
+  entry: MemoryEntry,
+  root: string,
+  rootIsFile: boolean,
+): SyncConflictSide {
+  const relative = entry.source?.path;
+  const filePath = relative
+    ? rootIsFile
+      ? root
+      : path.join(root, relative)
+    : root;
+  const side: SyncConflictSide = {
+    id: entry.id,
+    content: entry.content,
+    path: filePath,
+  };
+  if (entry.source?.section) side.section = entry.source.section;
+  return side;
+}
+
+function formatConflictSide(side: SyncConflictSide): string {
+  return side.section ? `${side.path} # ${side.section}` : side.path;
 }
 
 function findConflicts(

@@ -145,7 +145,7 @@ npx @syedbielal/membridge convert \
   --output /tmp/harborlight-cursor
 ```
 
-The CLI refuses to overwrite existing files unless you pass `--force`. Use `--dry-run` to preview, and `--json` for machine-readable output. `--from` can be omitted on `inspect` and `convert` when detection has a single clear winner. For `lint`, omitting `--from` audits every strong tool format in the path (for example both `CLAUDE.md` and `AGENTS.md`) instead of silently picking one. Pass `--left-from` / `--right-from` or `--to` when a path is ambiguous.
+The CLI refuses to overwrite existing files unless you pass `--force`. Use `--dry-run` to preview, and `--json` for machine-readable output. Pass `sync --fail-on-conflict` to stop before writing when source and target rules conflict; the CLI prints each pair (paths, sections, reason, and both contents) for human review and exits 1. `--force` does not skip that check. `--from` can be omitted on `inspect` and `convert` when detection has a single clear winner. For `lint`, omitting `--from` audits every strong tool format in the path (for example both `CLAUDE.md` and `AGENTS.md`) instead of silently picking one. Pass `--left-from` / `--right-from` or `--to` when a path is ambiguous.
 
 ## Before / After Demo
 
@@ -344,7 +344,7 @@ Sample trees for every adapter live in [`examples/`](examples/).
 | `inspect <path> [--from <adapter>] [--json]` | Parse and summarize counts by category, dated entries, and duplicates |
 | `convert --from <adapter> --to <adapter> --input <path> [--output <path>] [--dry-run] [--force] [--json]` | Convert between any two adapters, including canonical `json` |
 | `diff --left <path> --right <path> [--left-from <adapter>] [--right-from <adapter>] [--json]` | Compare two memory sources: only-left, only-right, shared, and changed entries |
-| `sync --source <path> --target <path> [--from <adapter>] [--to <adapter>] [--strategy merge\|prefer-source\|prefer-target] [--dry-run] [--force] [--json]` | Sync durable memories from source into target with overwrite protection |
+| `sync --source <path> --target <path> [--from <adapter>] [--to <adapter>] [--strategy merge\|prefer-source\|prefer-target] [--fail-on-conflict] [--dry-run] [--force] [--json]` | Sync durable memories from source into target with overwrite protection. `--fail-on-conflict` prints conflicting rule pairs and exits 1 without writing, even if `--force` is passed |
 | `lint <path> [--from <adapter>] [--stale-days <n>] [--strict] [--fix] [--dry-run] [--force] [--json] [--format text\|json\|github]` | Audit duplicates, stale time-bound facts, contradictions, and vague or undated entries. `--fix` collapses exact/near duplicates and strips placeholder noise; preview with `--dry-run`, write with `--force`. `--json` aliases `--format json`. `--format github` emits Actions annotations. |
 | `list-adapters` | List adapters and the file patterns they recognize |
 

@@ -619,8 +619,15 @@ export function isPlaceholderNoise(content: string): boolean {
 }
 
 export function entriesContradict(left: MemoryEntry, right: MemoryEntry): boolean {
-  if (!sameContradictionScope(left, right)) return false;
-  return contradictionReason(left.content, right.content) !== undefined;
+  return entryContradictionReason(left, right) !== undefined;
+}
+
+export function entryContradictionReason(
+  left: MemoryEntry,
+  right: MemoryEntry,
+): string | undefined {
+  if (!sameContradictionScope(left, right)) return undefined;
+  return contradictionReason(left.content, right.content);
 }
 
 function isVague(content: string): boolean {

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `sync --fail-on-conflict` stops before writing when source and target contain conflicting rules, prints each pair for human review, and exits 1. `--force` does not override this check. Programmatic callers can pass `failOnConflict` to `syncMemory`.
+
 ## [0.4.0] - 2026-12-30
 
 ### Added
