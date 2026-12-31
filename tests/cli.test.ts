@@ -234,9 +234,9 @@ describe("CLI subprocess", () => {
 `,
     });
     const relaxed = await runCli(["lint", dir, "--from", "markdown"]);
-    assert.equal(relaxed.code, 0);
+    assert.equal(relaxed.code, 0, relaxed.stderr);
     const strict = await runCli(["lint", dir, "--from", "markdown", "--strict"]);
-    assert.equal(strict.code, 1);
+    assert.equal(strict.code, 1, strict.stderr);
     assert.match(strict.stdout, /duplicate/);
   });
 
@@ -248,7 +248,7 @@ describe("CLI subprocess", () => {
       "grok-bot",
       "--json",
     ]);
-    assert.equal(result.code, 0);
+    assert.equal(result.code, 0, result.stderr);
     const parsed = JSON.parse(result.stdout) as {
       findings: Array<{ source?: { path?: string }; sources?: unknown[] }>;
     };
@@ -550,7 +550,7 @@ modified: 2026-04-02
       "--fail-on-conflict",
       "--force",
     ]);
-    assert.equal(blocked.code, 1);
+    assert.equal(blocked.code, 1, blocked.stderr);
     assert.match(blocked.stdout, /CLAUDE\.md/);
     assert.match(blocked.stdout, /AGENTS\.md/);
     assert.match(blocked.stdout, /Always run npm test before opening a pull request/);
@@ -595,7 +595,7 @@ modified: 2026-04-02
       "--force",
       "--json",
     ]);
-    assert.equal(result.code, 1);
+    assert.equal(result.code, 1, result.stderr);
     const parsed = JSON.parse(result.stdout) as {
       failOnConflict: boolean;
       conflicts: Array<{
