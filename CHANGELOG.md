@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-31
+
 ### Added
 
 - `sync --fail-on-conflict` stops before writing when source and target contain conflicting rules, prints each pair for human review, and exits 1. `--force` does not override this check. Programmatic callers can pass `failOnConflict` to `syncMemory`.
@@ -94,7 +96,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Canonical IR (`schemaVersion: "1.0"`) with detect, inspect, convert, diff, sync, and lint.
 - Adapters for Claude Code, Cursor, Codex, Grok Bot / BOS, portable Markdown, and canonical JSON.
 
-[Unreleased]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.2.1...v0.3.0
