@@ -424,7 +424,7 @@ function readPackageVersion() {
     catch {
         // Fall through to the release version when package.json cannot be read.
     }
-    return "0.4.0";
+    return "0.4.1";
 }
 main().catch((error) => {
     const message = error instanceof Error ? error.message : String(error);
