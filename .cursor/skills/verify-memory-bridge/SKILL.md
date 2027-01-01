@@ -75,6 +75,8 @@ Doctor confirms:
 - `list-adapters --json` includes `claude-code` and `grok-bot`.
 - The isolated work directory exists and `HOME` points at the run's fake home.
 
+Doctor checks that the work directory exists before creating any isolated `HOME` or `TMPDIR` paths. After Cleanup, `doctor.sh` must fail with `isolated work directory missing` and must not recreate the work directory.
+
 Doctor writes `$MEMORY_BRIDGE_VERIFY_EVIDENCE/doctor.txt`. If doctor fails, do not drive. Rebuild with Launch, then doctor again.
 
 Manual equivalent:
@@ -130,7 +132,7 @@ Real user journeys (full recipes are in `features/`):
   --input "$MEMORY_BRIDGE_VERIFY_WORK/fixtures/grok-bot" \
   --output "$MEMORY_BRIDGE_VERIFY_WORK/journeys/convert-out"
 
-# Dry-run sync, then write into an empty target
+# Dry-run sync, then write into a missing target
 .cursor/skills/verify-memory-bridge/scripts/drive.sh sync-dry -- \
   sync --source "$MEMORY_BRIDGE_VERIFY_WORK/journeys/sync-source" \
   --target "$MEMORY_BRIDGE_VERIFY_WORK/journeys/sync-target" \

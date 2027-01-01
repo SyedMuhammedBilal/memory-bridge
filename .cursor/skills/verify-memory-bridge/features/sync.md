@@ -23,19 +23,20 @@ Preconditions:
 
 - Launch and doctor have passed.
 - `$MEMORY_BRIDGE_VERIFY_WORK/journeys/sync-source` is a copy of the Markdown sample.
-- `$MEMORY_BRIDGE_VERIFY_WORK/journeys/sync-target` exists and is empty.
+- `$MEMORY_BRIDGE_VERIFY_WORK/journeys/sync-target` does not exist yet. An empty directory is treated as an initialized target and makes `sync --to grok-bot` fail.
 - Conflict fixtures: source `CLAUDE.md` says `Always run npm test...`; target `AGENTS.md` says `Never run npm test...`.
 
-- **Preview a grok-bot sync.** Run `.cursor/skills/verify-memory-bridge/scripts/drive.sh sync-dry -- sync --source "$MEMORY_BRIDGE_VERIFY_WORK/journeys/sync-source" --target "$MEMORY_BRIDGE_VERIFY_WORK/journeys/sync-target" --from markdown --to grok-bot --dry-run`. Exit code `0`. Stdout contains `Dry run: no files written.` The target directory is still empty.
+- **Preview a grok-bot sync.** Run `.cursor/skills/verify-memory-bridge/scripts/drive.sh sync-dry -- sync --source "$MEMORY_BRIDGE_VERIFY_WORK/journeys/sync-source" --target "$MEMORY_BRIDGE_VERIFY_WORK/journeys/sync-target" --from markdown --to grok-bot --dry-run`. Exit code `0`. Stdout contains `Dry run: no files written.` The target path is still missing.
 - **Write a new target.** Run `.cursor/skills/verify-memory-bridge/scripts/drive.sh sync-write -- sync --source "$MEMORY_BRIDGE_VERIFY_WORK/journeys/sync-source" --target "$MEMORY_BRIDGE_VERIFY_WORK/journeys/sync-target" --from markdown --to grok-bot`. Exit code `0`. `$MEMORY_BRIDGE_VERIFY_WORK/journeys/sync-target/memory.md` exists and contains `Priya Shah` and `violet-kestrel`.
 - **Refuse a second write without --force.** Run the same sync again without `--force` via `drive.sh sync-refuse -- ... || true`. Exit code `1`. Stderr matches `Refusing to overwrite`.
 - **Stop on conflict.** Run `.cursor/skills/verify-memory-bridge/scripts/drive.sh sync-conflict -- sync --source "$MEMORY_BRIDGE_VERIFY_WORK/journeys/sync-conflict-source" --target "$MEMORY_BRIDGE_VERIFY_WORK/journeys/sync-conflict-target" --from claude-code --to codex --fail-on-conflict --force || true`. Exit code `1`. Stdout names `CLAUDE.md` and `AGENTS.md` and both rule sentences. Re-read the target `AGENTS.md` and confirm it still says `Never run npm test`.
-- **Proof.** Save the written `memory.md` and the unchanged conflict target into the evidence directory, plus the dry-run transcript that showed an empty target.
+- **Proof.** Save the written `memory.md` and the unchanged conflict target into the evidence directory, plus the dry-run transcript that showed the target path was still missing.
 
 ## Gotchas
 
 - `--force` does not override `--fail-on-conflict`. A write during that journey is a bug.
-- Dry-run success is not proof of a write. Re-list the target directory.
+- Dry-run success is not proof of a write. Confirm the target path is still missing after `--dry-run`.
+- Do not pre-create `sync-target`. `sync` loads any existing directory as the target adapter, so an empty folder fails with `No Grok Bot / BOS memory files found.`
 - Syncing Markdown onto Markdown may rewrite `MEMORY.md` into an index plus `memory/*.md` topic files. Assert the facts, not the original filename layout.
 - `--to` is required to create a missing target in another adapter's layout.
 - Never point `--target` at the repo checkout or the real home directory.

@@ -7,12 +7,27 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/common.sh"
 
 verify_load_run
-verify_isolated_env
 
 fail=0
 report() {
   printf '%s\n' "$*"
 }
+
+# Check the work directory before creating any isolated HOME/TMPDIR paths.
+# verify_isolated_env runs mkdir -p and would otherwise recreate a cleaned-up work dir.
+if [[ ! -d "$MEMORY_BRIDGE_VERIFY_WORK" ]]; then
+  report "FAIL isolated work directory missing: $MEMORY_BRIDGE_VERIFY_WORK"
+  mkdir -p "$MEMORY_BRIDGE_VERIFY_EVIDENCE"
+  {
+    printf 'doctor FAIL\n'
+    printf 'version=\n'
+    printf 'cli=%s\n' "$MEMORY_BRIDGE_VERIFY_CLI"
+  } > "$MEMORY_BRIDGE_VERIFY_EVIDENCE/doctor.txt"
+  report "doctor failed; do not drive this build"
+  exit 1
+fi
+
+verify_isolated_env
 
 if [[ ! -f "$MEMORY_BRIDGE_VERIFY_CLI" ]]; then
   report "FAIL binary missing: $MEMORY_BRIDGE_VERIFY_CLI"
@@ -72,12 +87,7 @@ else
   fail=1
 fi
 
-if [[ ! -d "$MEMORY_BRIDGE_VERIFY_WORK" ]]; then
-  report "FAIL isolated work directory missing: $MEMORY_BRIDGE_VERIFY_WORK"
-  fail=1
-else
-  report "OK isolated work directory: $MEMORY_BRIDGE_VERIFY_WORK"
-fi
+report "OK isolated work directory: $MEMORY_BRIDGE_VERIFY_WORK"
 
 if [[ "$HOME" != "$MEMORY_BRIDGE_VERIFY_HOME" ]]; then
   report "FAIL HOME is not isolated"

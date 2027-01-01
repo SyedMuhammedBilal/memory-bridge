@@ -38,7 +38,6 @@ mkdir -p \
   "$WORK_DIR/journeys/lint" \
   "$WORK_DIR/journeys/lint-fix" \
   "$WORK_DIR/journeys/sync-source" \
-  "$WORK_DIR/journeys/sync-target" \
   "$WORK_DIR/journeys/sync-conflict-source" \
   "$WORK_DIR/journeys/sync-conflict-target" \
   "$WORK_DIR/journeys/convert-out" \

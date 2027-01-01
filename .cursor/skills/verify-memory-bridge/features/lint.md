@@ -32,7 +32,7 @@ Preconditions:
 - **Keep info-only samples successful under --strict.** Run `.cursor/skills/verify-memory-bridge/scripts/drive.sh lint-grok-strict -- lint "$MEMORY_BRIDGE_VERIFY_WORK/fixtures/grok-bot" --from grok-bot --strict`. Exit code `0` when the sample only has info findings such as `undated`. If a future sample adds a warning, record that change; do not weaken `--strict`.
 - **Emit GitHub annotations.** Run `.cursor/skills/verify-memory-bridge/scripts/drive.sh lint-github -- lint "$MEMORY_BRIDGE_VERIFY_WORK/journeys/lint" --from markdown --format github`. Exit code `0`. Stdout contains `::warning` lines for the duplicate and stale findings.
 - **Reject a bad --stale-days value.** Run `.cursor/skills/verify-memory-bridge/scripts/drive.sh lint-stale-bad -- lint "$MEMORY_BRIDGE_VERIFY_WORK/fixtures/grok-bot" --from grok-bot --stale-days soon || true`. Exit code `1`. Stderr mentions `--stale-days`.
-- **Proof.** Copy `lint-json.stdout` and `lint-strict.meta.txt` are already in the evidence directory. Confirm `lint-json.stdout` contains both stale messages and that `MEMORY.md` in the lint fixture is unchanged.
+- **Proof.** `lint-json.stdout` and `lint-strict.meta.txt` are already in the evidence directory. Confirm `lint-json.stdout` contains both stale messages and that `MEMORY.md` in the lint fixture is unchanged.
 
 ## Gotchas
 
