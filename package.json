@@ -1,6 +1,6 @@
 {
   "name": "@syedbielal/membridge",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Convert durable AI agent memory and behavioral rules across Claude Code, Cursor, Codex, GitHub Copilot, Windsurf, Cline/Roo Code, Antigravity, OpenClaw, Mem0, Grok Bot/BOS, and Markdown.",
   "license": "MIT",
   "author": "Syed Belal",
