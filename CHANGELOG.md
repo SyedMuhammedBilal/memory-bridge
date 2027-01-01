@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2027-01-01
+
 ### Added
 
 - `lint` reports `stale` warnings for backticked repo paths that no longer exist and for `npm run` / `pnpm run` / `yarn run` scripts missing from `package.json`. These are warnings, so `--strict` and the GitHub Action can now fail on them.
+
+### Fixed
+
+- `npm test` isolates `npm publish --dry-run` in a temporary copy so the publish check no longer rewrites `dist/` while other tests import those files.
 
 ## [0.4.1] - 2026-12-31
 
@@ -100,7 +106,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Canonical IR (`schemaVersion: "1.0"`) with detect, inspect, convert, diff, sync, and lint.
 - Adapters for Claude Code, Cursor, Codex, Grok Bot / BOS, portable Markdown, and canonical JSON.
 
-[Unreleased]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.3.0...v0.3.1
