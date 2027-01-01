@@ -1,7 +1,7 @@
 import type { DetectMatch } from "./adapter.js";
 import type { MemoryDocument, MemoryEntry, MemorySource } from "./schema.js";
 export type LintSeverity = "warn" | "info";
-export type LintCode = "duplicate" | "near-duplicate" | "stale-relative" | "stale-age" | "contradiction" | "empty" | "vague" | "undated";
+export type LintCode = "duplicate" | "near-duplicate" | "stale-relative" | "stale-age" | "stale" | "contradiction" | "empty" | "vague" | "undated";
 export interface LintFinding {
     severity: LintSeverity;
     code: LintCode;

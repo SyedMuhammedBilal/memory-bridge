@@ -11,6 +11,7 @@ import {
   type LintFinding,
   type LintResult,
 } from "./lint.js";
+import { lintReferences } from "./lint-refs.js";
 import {
   extractLearnedDate,
   formatLearnedPrefix,
@@ -94,14 +95,22 @@ export async function lintFixPath(
     );
     return (original?.content ?? "") !== file.content;
   });
-  const remaining = lintDocument(documentFromPlanned(planned), {
-    now: options.now,
-    staleDays: options.staleDays,
-  });
-  const originalFindings = lintDocument(loaded.document, {
-    now: options.now,
-    staleDays: options.staleDays,
-  });
+  // --fix never rewrites stale references, so they also remain afterwards.
+  const afterFix = documentFromPlanned(planned);
+  const remaining = [
+    ...lintDocument(afterFix, {
+      now: options.now,
+      staleDays: options.staleDays,
+    }),
+    ...(await lintReferences(inputPath, afterFix.entries)),
+  ];
+  const originalFindings = [
+    ...lintDocument(loaded.document, {
+      now: options.now,
+      staleDays: options.staleDays,
+    }),
+    ...(await lintReferences(inputPath, loaded.document.entries)),
+  ];
 
   const dryRun = Boolean(options.dryRun);
   const force = Boolean(options.force);

@@ -2,6 +2,7 @@ import type { DetectMatch } from "./adapter.js";
 import { collectInput } from "./collect.js";
 import { detectContext, pickAdapter } from "./detect.js";
 import { dedupeKey } from "./ids.js";
+import { lintReferences } from "./lint-refs.js";
 import { loadMemory } from "./load.js";
 import { getAdapter } from "./registry.js";
 import {
@@ -20,6 +21,7 @@ export type LintCode =
   | "near-duplicate"
   | "stale-relative"
   | "stale-age"
+  | "stale"
   | "contradiction"
   | "empty"
   | "vague"
@@ -105,10 +107,13 @@ export async function lintPath(
   options: LintOptions = {},
 ): Promise<LintResult> {
   const loaded = await loadLintMemory(inputPath, options.from);
-  const findings = lintDocument(loaded.document, {
-    now: options.now,
-    staleDays: options.staleDays,
-  });
+  const findings = [
+    ...lintDocument(loaded.document, {
+      now: options.now,
+      staleDays: options.staleDays,
+    }),
+    ...(await lintReferences(inputPath, loaded.document.entries)),
+  ];
   return {
     adapter: loaded.adapters.join(", "),
     adapters: loaded.adapters,

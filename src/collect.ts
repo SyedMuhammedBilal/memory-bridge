@@ -3,7 +3,7 @@ import path from "node:path";
 import type { AdapterContext, CollectedFile } from "./adapter.js";
 import { normalizeRelative, toPosix } from "./paths.js";
 
-const SKIP_DIRS = new Set([
+export const SKIP_DIRS = new Set([
   ".git",
   "node_modules",
   "dist",
