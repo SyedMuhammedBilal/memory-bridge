@@ -1,6 +1,7 @@
 import { collectInput } from "./collect.js";
 import { detectContext, pickAdapter } from "./detect.js";
 import { dedupeKey } from "./ids.js";
+import { lintReferences } from "./lint-refs.js";
 import { loadMemory } from "./load.js";
 import { getAdapter } from "./registry.js";
 import { isExactDuplicate, isNearDuplicate, jaccardSimilarity, tokenize, topicKey, } from "./similarity.js";
@@ -37,10 +38,13 @@ function lintAdapterKey(entry) {
 }
 export async function lintPath(inputPath, options = {}) {
     const loaded = await loadLintMemory(inputPath, options.from);
-    const findings = lintDocument(loaded.document, {
-        now: options.now,
-        staleDays: options.staleDays,
-    });
+    const findings = [
+        ...lintDocument(loaded.document, {
+            now: options.now,
+            staleDays: options.staleDays,
+        }),
+        ...(await lintReferences(inputPath, loaded.document.entries)),
+    ];
     return {
         adapter: loaded.adapters.join(", "),
         adapters: loaded.adapters,

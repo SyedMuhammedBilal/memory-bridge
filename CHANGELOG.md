@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `lint` reports `stale` warnings for backticked repo paths that no longer exist and for `npm run` / `pnpm run` / `yarn run` scripts missing from `package.json`. These are warnings, so `--strict` and the GitHub Action can now fail on them.
+
 ## [0.4.1] - 2026-12-31
 
 ### Added
