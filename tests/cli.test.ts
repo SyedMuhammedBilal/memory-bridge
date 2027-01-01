@@ -483,10 +483,10 @@ describe("CLI subprocess", () => {
     JSON.parse(formatJson.stdout);
   });
 
-  it("prints version 0.5.0", async () => {
+  it("prints version 0.5.1", async () => {
     const result = await runCli(["--version"]);
     assert.equal(result.code, 0);
-    assert.equal(result.stdout.trim(), "0.5.0");
+    assert.equal(result.stdout.trim(), "0.5.1");
   });
 
   it("reports no findings after syncing aligned Cursor and Claude Code rules", async () => {

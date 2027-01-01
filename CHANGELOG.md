@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.1] - 2027-01-01
+
 ### Fixed
 
 - `lint` stale-path and missing-script checks now understand monorepos: scripts and files are resolved against workspace `package.json` roots from `workspaces` / `pnpm-workspace.yaml` (or a bounded `packages/*` `apps/*` `libs/*` scan), and against the directory that contains the rule file.
@@ -113,7 +115,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Canonical IR (`schemaVersion: "1.0"`) with detect, inspect, convert, diff, sync, and lint.
 - Adapters for Claude Code, Cursor, Codex, Grok Bot / BOS, portable Markdown, and canonical JSON.
 
-[Unreleased]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/SyedMuhammedBilal/memory-bridge/compare/v0.3.1...v0.4.0
