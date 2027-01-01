@@ -70,7 +70,7 @@ Run this read-only check before driving, and again whenever a drive looks wrong:
 Doctor confirms:
 
 - `dist/cli.js` exists and is executable.
-- `node dist/cli.js --version` equals `package.json` `version` (currently `0.4.1`).
+- `node dist/cli.js --version` equals `package.json` `version` (currently `0.5.0`).
 - `--help` exits 0 and lists `lint`, `sync`, and `convert`.
 - `list-adapters --json` includes `claude-code` and `grok-bot`.
 - The isolated work directory exists and `HOME` points at the run's fake home.

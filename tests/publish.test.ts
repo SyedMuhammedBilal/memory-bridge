@@ -27,7 +27,7 @@ describe("npm publish bin entries", () => {
     const manifest = readManifest(repoRoot);
 
     assert.equal(manifest.name, "@syedbielal/membridge");
-    assert.equal(manifest.version, "0.4.1");
+    assert.equal(manifest.version, "0.5.0");
     assert.equal(manifest.publishConfig?.access, "public");
   });
 
