@@ -17,6 +17,7 @@
 </p>
 
 <p align="center">
+  <a href="#demo">Demo</a> ·
   <a href="#drop-in-agent-skill-skillmd">Agent Skill</a> ·
   <a href="#cli-quick-start">Quick Start</a> ·
   <a href="#cli-reference">CLI</a> ·
@@ -24,11 +25,15 @@
   <a href="#good-first-prs">Good First PRs</a>
 </p>
 
-<p align="center">
-  <img src="assets/demo.svg" alt="Terminal demo of memory-bridge detect, lint, diff, and convert" width="860" />
-</p>
-
 `membridge` (package [`@syedbielal/membridge`](https://www.npmjs.com/package/@syedbielal/membridge), repo `memory-bridge`) is an open-source **agent skill** (`SKILL.md`) and a lightweight TypeScript CLI. Install the skill, or run the CLI with `npx @syedbielal/membridge`, and convert, compare, sync, and lint memory files through a canonical intermediate format (`schemaVersion: "1.0"`). Requires Node.js 20+.
+
+## Demo
+
+![Terminal showing membridge lint detecting two missing file paths and two missing npm scripts in a sample CLAUDE.md](docs/assets/cli-lint-demo.png)
+
+![Terminal showing membridge converting CLAUDE.md to a Cursor rule, syncing it to Codex AGENTS.md, and detecting all three formats](docs/assets/cli-sync-demo.png)
+
+Captured with membridge 0.5.1 in a sample project. The lint example shows stale references; the second example transfers the corrected instructions to Cursor and Codex.
 
 ## Drop-In Agent Skill (`SKILL.md`)
 
