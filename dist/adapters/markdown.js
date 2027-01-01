@@ -1,5 +1,5 @@
 import { parseMarkdownFile, documentFromEntries } from "../parse-helpers.js";
-import { basenamePosix, normalizeRelative } from "../paths.js";
+import { basenamePosix, isGenericReadme, normalizeRelative } from "../paths.js";
 import { formatEntryLine } from "../render.js";
 const FILE_PATTERNS = [
     "MEMORY.md",
@@ -84,6 +84,8 @@ function isMarkdownMemoryFile(file) {
     const base = basenamePosix(relative);
     if (base === "memory.md")
         return true;
+    if (isGenericReadme(relative))
+        return false;
     if (relative.startsWith("memory/") ||
         relative.startsWith("memories/") ||
         relative.includes("/memory/") ||

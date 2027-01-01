@@ -29,6 +29,18 @@ describe("grok-bot adapter", () => {
     assert.equal(match?.adapter, "grok-bot");
   });
 
+  it("does not treat generic README.md files under memory/ as grok-bot memory", () => {
+    const match = grokBotAdapter.detect(
+      context([
+        file(
+          "packages/next/src/lib/memory/README.md",
+          "# Debug Memory Usage\n\n- Print heap snapshots.\n",
+        ),
+      ]),
+    );
+    assert.equal(match, undefined);
+  });
+
   it("parses categories, learned dates, and entities", () => {
     const document = grokBotAdapter.parse(context([file("memory.md", memory)]));
     assert.equal(

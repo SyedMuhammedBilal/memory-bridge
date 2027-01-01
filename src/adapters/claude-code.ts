@@ -3,6 +3,7 @@ import { createEntry } from "../normalize.js";
 import { parseMarkdownFile, documentFromEntries } from "../parse-helpers.js";
 import {
   basenamePosix,
+  isGenericReadme,
   matchesAnyPattern,
   normalizeRelative,
   slugify,
@@ -123,6 +124,7 @@ function isMemoryPath(relativePath: string): boolean {
   const relative = normalizeRelative(relativePath).toLowerCase();
   const base = basenamePosix(relative);
   if (base === "memory.md") return true;
+  if (isGenericReadme(relative)) return false;
   if (relative.includes("/memory/") || relative.startsWith("memory/")) {
     return relative.endsWith(".md");
   }

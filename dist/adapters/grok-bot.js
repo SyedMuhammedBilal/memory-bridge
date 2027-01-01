@@ -1,5 +1,5 @@
 import { parseMarkdownFile, documentFromEntries } from "../parse-helpers.js";
-import { basenamePosix, normalizeRelative } from "../paths.js";
+import { basenamePosix, isGenericReadme, normalizeRelative } from "../paths.js";
 import { formatEntryLine } from "../render.js";
 const FILE_PATTERNS = [
     "memory.md",
@@ -110,7 +110,7 @@ function isGrokCandidate(file) {
         return true;
     }
     if (relative.includes("/memory/") || relative.startsWith("memory/")) {
-        return relative.endsWith(".md");
+        return relative.endsWith(".md") && !isGenericReadme(relative);
     }
     return looksLikeGrokMemory(file.content);
 }

@@ -1,6 +1,6 @@
 import type { CollectedFile, MemoryAdapter } from "../adapter.js";
 import { parseMarkdownFile, documentFromEntries } from "../parse-helpers.js";
-import { basenamePosix, normalizeRelative } from "../paths.js";
+import { basenamePosix, isGenericReadme, normalizeRelative } from "../paths.js";
 import { formatEntryLine } from "../render.js";
 import type { MemoryCategory, MemoryEntry } from "../schema.js";
 
@@ -100,6 +100,7 @@ function isMarkdownMemoryFile(file: CollectedFile): boolean {
   const relative = normalizeRelative(file.relativePath).toLowerCase();
   const base = basenamePosix(relative);
   if (base === "memory.md") return true;
+  if (isGenericReadme(relative)) return false;
   if (
     relative.startsWith("memory/") ||
     relative.startsWith("memories/") ||

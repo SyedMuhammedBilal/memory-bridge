@@ -23,6 +23,19 @@ describe("markdown adapter", () => {
     assert.equal(match?.adapter, "markdown");
   });
 
+  it("does not treat generic README.md files under memory/ as markdown memory", () => {
+    const match = markdownAdapter.detect(
+      context([
+        file("README.md", "# Project\n\n- Just a readme.\n"),
+        file(
+          "packages/next/src/lib/memory/README.md",
+          "# Debug Memory Usage\n\n- Print heap snapshots.\n",
+        ),
+      ]),
+    );
+    assert.equal(match, undefined);
+  });
+
   it("parses headings, dates, and entities", () => {
     const document = markdownAdapter.parse(context([file("MEMORY.md", memory)]));
     assert.equal(
