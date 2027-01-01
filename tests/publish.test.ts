@@ -59,7 +59,7 @@ describe("npm publish bin entries", () => {
       // Keep that work inside the temp copy so parallel tests can import dist/.
       const result = spawnSync(
         "npm",
-        ["publish", "--dry-run", "--ignore-scripts"],
+        ["publish", "--dry-run", "--ignore-scripts", "--tag", "publish-test"],
         {
           cwd: isolatedRoot,
           encoding: "utf8",
@@ -103,7 +103,9 @@ function copyPublishTree(destination: string, manifest: PackageManifest): void {
   ) as PackageManifest & Record<string, unknown>;
   // The published 0.4.1 tarball must not make this dry-run fail for maintainers
   // who are logged in to npm. Bin validation does not depend on the version.
-  isolated.version = "0.0.0-publish-test";
+  // Use a non-prerelease throwaway version; npm 11 still requires --tag because
+  // 0.0.0 is lower than the published latest.
+  isolated.version = "0.0.0";
   isolated.scripts = {};
   writeFileSync(
     path.join(destination, "package.json"),
