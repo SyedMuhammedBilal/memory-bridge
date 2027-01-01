@@ -1,4 +1,5 @@
-import type { CollectedFile, MemoryAdapter } from "../adapter.js";
+import path from "node:path";
+import type { AdapterContext, CollectedFile, MemoryAdapter } from "../adapter.js";
 import { parseMarkdownFile, documentFromEntries } from "../parse-helpers.js";
 import { basenamePosix, isGenericReadme, normalizeRelative } from "../paths.js";
 import { formatEntryLine } from "../render.js";
@@ -49,7 +50,16 @@ export const grokBotAdapter: MemoryAdapter = {
       (file) => isGrokCandidate(file) && looksLikeGrokMemory(file.content),
     );
     const fallback = context.files.filter(isGrokCandidate);
-    const chosen = files.length > 0 ? files : fallback;
+    const directReadme = context.files.filter(
+      (file) =>
+        isGenericReadme(file.relativePath) && isDirectFileTarget(context, file),
+    );
+    const chosen =
+      files.length > 0
+        ? files
+        : fallback.length > 0
+          ? fallback
+          : directReadme;
     if (chosen.length === 0) {
       throw new Error("No Grok Bot / BOS memory files found.");
     }
@@ -121,6 +131,7 @@ export const grokBotAdapter: MemoryAdapter = {
 function isGrokCandidate(file: CollectedFile): boolean {
   const relative = normalizeRelative(file.relativePath).toLowerCase();
   const base = basenamePosix(relative);
+  if (isGenericReadme(relative)) return false;
   if (
     base === "memory.md" ||
     base === "durable-memory.md" ||
@@ -129,9 +140,19 @@ function isGrokCandidate(file: CollectedFile): boolean {
     return true;
   }
   if (relative.includes("/memory/") || relative.startsWith("memory/")) {
-    return relative.endsWith(".md") && !isGenericReadme(relative);
+    return relative.endsWith(".md");
   }
   return looksLikeGrokMemory(file.content);
+}
+
+function isDirectFileTarget(
+  context: AdapterContext,
+  file: CollectedFile,
+): boolean {
+  return (
+    context.files.length === 1 &&
+    path.resolve(context.inputPath) === file.absolutePath
+  );
 }
 
 function looksLikeGrokMemory(content: string): boolean {
