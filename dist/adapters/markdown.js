@@ -1,5 +1,6 @@
+import { isDirectFileTarget } from "../collect.js";
 import { parseMarkdownFile, documentFromEntries } from "../parse-helpers.js";
-import { basenamePosix, normalizeRelative } from "../paths.js";
+import { basenamePosix, isGenericReadme, normalizeRelative } from "../paths.js";
 import { formatEntryLine } from "../render.js";
 const FILE_PATTERNS = [
     "MEMORY.md",
@@ -24,7 +25,8 @@ export const markdownAdapter = {
     description: "Portable MEMORY.md files and markdown memory folders.",
     filePatterns: FILE_PATTERNS,
     detect(context) {
-        const files = context.files.filter(isMarkdownMemoryFile);
+        const files = context.files.filter((file) => isMarkdownMemoryFile(file) ||
+            (isGenericReadme(file.relativePath) && isDirectFileTarget(context, file)));
         if (files.length === 0)
             return undefined;
         const specialized = files.some((file) => /^##\s+(user_profile|behavior|world|workstream)\b/im.test(file.content));
@@ -84,6 +86,8 @@ function isMarkdownMemoryFile(file) {
     const base = basenamePosix(relative);
     if (base === "memory.md")
         return true;
+    if (isGenericReadme(relative))
+        return false;
     if (relative.startsWith("memory/") ||
         relative.startsWith("memories/") ||
         relative.includes("/memory/") ||

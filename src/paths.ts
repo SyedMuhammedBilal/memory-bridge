@@ -14,6 +14,11 @@ export function basenamePosix(filePath: string): string {
   return parts[parts.length - 1] ?? posix;
 }
 
+/** Generic README.md files document a folder; they are not memory stores. */
+export function isGenericReadme(filePath: string): boolean {
+  return basenamePosix(filePath).toLowerCase() === "readme.md";
+}
+
 export function dirnamePosix(filePath: string): string {
   const posix = normalizeRelative(filePath);
   const index = posix.lastIndexOf("/");

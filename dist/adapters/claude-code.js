@@ -1,6 +1,6 @@
 import { createEntry } from "../normalize.js";
 import { parseMarkdownFile, documentFromEntries } from "../parse-helpers.js";
-import { basenamePosix, matchesAnyPattern, normalizeRelative, slugify, } from "../paths.js";
+import { basenamePosix, isGenericReadme, matchesAnyPattern, normalizeRelative, slugify, } from "../paths.js";
 import { formatEntryLine } from "../render.js";
 import { splitFrontmatter, yamlStringList } from "../yaml.js";
 const FILE_PATTERNS = [
@@ -104,6 +104,8 @@ function isMemoryPath(relativePath) {
     const base = basenamePosix(relative);
     if (base === "memory.md")
         return true;
+    if (isGenericReadme(relative))
+        return false;
     if (relative.includes("/memory/") || relative.startsWith("memory/")) {
         return relative.endsWith(".md");
     }

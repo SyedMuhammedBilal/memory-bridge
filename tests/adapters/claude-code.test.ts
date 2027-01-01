@@ -40,6 +40,23 @@ describe("claude-code adapter", () => {
     assert.ok((match?.confidence ?? 0) >= 0.9);
   });
 
+  it("does not treat generic README.md files under memory/ as Claude memory", () => {
+    const match = claudeCodeAdapter.detect(
+      context([
+        file("CLAUDE.md", claudeMd),
+        file(
+          "packages/next/src/lib/memory/README.md",
+          "# Debug Memory Usage\n\n- Print heap snapshots.\n",
+        ),
+      ]),
+    );
+    assert.ok(match);
+    assert.equal(
+      match?.files.includes("packages/next/src/lib/memory/README.md"),
+      false,
+    );
+  });
+
   it("parses categories, dates, and topic frontmatter", () => {
     const document = claudeCodeAdapter.parse(
       context([

@@ -29,6 +29,51 @@ describe("grok-bot adapter", () => {
     assert.equal(match?.adapter, "grok-bot");
   });
 
+  it("does not treat generic README.md files under memory/ as grok-bot memory", () => {
+    const match = grokBotAdapter.detect(
+      context([
+        file(
+          "packages/next/src/lib/memory/README.md",
+          "# Debug Memory Usage\n\n- Print heap snapshots.\n",
+        ),
+      ]),
+    );
+    assert.equal(match, undefined);
+  });
+
+  it("ignores a root README.md during directory scans even when it looks like grok-bot memory", () => {
+    const readme = `# Project
+
+## user_profile
+- (learned 2026-12-20) Durable memory notes for Grok Bot.
+`;
+    const scanned = context([
+      file("README.md", readme),
+      file("memory.md", memory),
+    ]);
+    const match = grokBotAdapter.detect(scanned);
+    assert.ok(match);
+    assert.equal(match?.files.includes("README.md"), false);
+    const parsed = grokBotAdapter.parse(scanned);
+    assert.equal(
+      parsed.entries.some((entry) => entry.source?.path === "README.md"),
+      false,
+    );
+
+    const readmeOnly = file("README.md", readme);
+    const targetedContext = {
+      inputPath: readmeOnly.absolutePath,
+      rootPath: "/virtual",
+      files: [readmeOnly],
+    };
+    const targetedMatch = grokBotAdapter.detect(targetedContext);
+    assert.ok(targetedMatch);
+    assert.deepEqual(targetedMatch?.files, ["README.md"]);
+    const targeted = grokBotAdapter.parse(targetedContext);
+    assert.ok(targeted.entries.length > 0);
+    assert.equal(targeted.entries[0]?.source?.path, "README.md");
+  });
+
   it("parses categories, learned dates, and entities", () => {
     const document = grokBotAdapter.parse(context([file("memory.md", memory)]));
     assert.equal(

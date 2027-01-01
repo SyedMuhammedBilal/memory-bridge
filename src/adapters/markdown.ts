@@ -1,6 +1,7 @@
 import type { CollectedFile, MemoryAdapter } from "../adapter.js";
+import { isDirectFileTarget } from "../collect.js";
 import { parseMarkdownFile, documentFromEntries } from "../parse-helpers.js";
-import { basenamePosix, normalizeRelative } from "../paths.js";
+import { basenamePosix, isGenericReadme, normalizeRelative } from "../paths.js";
 import { formatEntryLine } from "../render.js";
 import type { MemoryCategory, MemoryEntry } from "../schema.js";
 
@@ -30,7 +31,11 @@ export const markdownAdapter: MemoryAdapter = {
   filePatterns: FILE_PATTERNS,
 
   detect(context) {
-    const files = context.files.filter(isMarkdownMemoryFile);
+    const files = context.files.filter(
+      (file) =>
+        isMarkdownMemoryFile(file) ||
+        (isGenericReadme(file.relativePath) && isDirectFileTarget(context, file)),
+    );
     if (files.length === 0) return undefined;
     const specialized = files.some((file) =>
       /^##\s+(user_profile|behavior|world|workstream)\b/im.test(file.content),
@@ -100,6 +105,7 @@ function isMarkdownMemoryFile(file: CollectedFile): boolean {
   const relative = normalizeRelative(file.relativePath).toLowerCase();
   const base = basenamePosix(relative);
   if (base === "memory.md") return true;
+  if (isGenericReadme(relative)) return false;
   if (
     relative.startsWith("memory/") ||
     relative.startsWith("memories/") ||

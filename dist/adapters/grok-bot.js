@@ -1,5 +1,6 @@
+import { isDirectFileTarget } from "../collect.js";
 import { parseMarkdownFile, documentFromEntries } from "../parse-helpers.js";
-import { basenamePosix, normalizeRelative } from "../paths.js";
+import { basenamePosix, isGenericReadme, normalizeRelative } from "../paths.js";
 import { formatEntryLine } from "../render.js";
 const FILE_PATTERNS = [
     "memory.md",
@@ -25,7 +26,7 @@ export const grokBotAdapter = {
     description: "Grok Bot and BOS durable memory with user_profile, behavior, world, workstream, learned dates, and entity headers.",
     filePatterns: FILE_PATTERNS,
     detect(context) {
-        const files = context.files.filter(isGrokCandidate);
+        const files = context.files.filter((file) => isGrokCandidate(file) || isDirectReadmeTarget(context, file));
         const matched = files.filter((file) => looksLikeGrokMemory(file.content));
         if (matched.length === 0)
             return undefined;
@@ -39,7 +40,12 @@ export const grokBotAdapter = {
     parse(context) {
         const files = context.files.filter((file) => isGrokCandidate(file) && looksLikeGrokMemory(file.content));
         const fallback = context.files.filter(isGrokCandidate);
-        const chosen = files.length > 0 ? files : fallback;
+        const directReadme = context.files.filter((file) => isDirectReadmeTarget(context, file));
+        const chosen = files.length > 0
+            ? files
+            : fallback.length > 0
+                ? fallback
+                : directReadme;
         if (chosen.length === 0) {
             throw new Error("No Grok Bot / BOS memory files found.");
         }
@@ -104,6 +110,8 @@ export const grokBotAdapter = {
 function isGrokCandidate(file) {
     const relative = normalizeRelative(file.relativePath).toLowerCase();
     const base = basenamePosix(relative);
+    if (isGenericReadme(relative))
+        return false;
     if (base === "memory.md" ||
         base === "durable-memory.md" ||
         base === "profile.md") {
@@ -113,6 +121,9 @@ function isGrokCandidate(file) {
         return relative.endsWith(".md");
     }
     return looksLikeGrokMemory(file.content);
+}
+function isDirectReadmeTarget(context, file) {
+    return isGenericReadme(file.relativePath) && isDirectFileTarget(context, file);
 }
 function looksLikeGrokMemory(content) {
     const hasGrokSection = /^##\s+(user_profile|workstream)\b/im.test(content);

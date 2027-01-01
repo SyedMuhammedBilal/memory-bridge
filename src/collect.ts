@@ -129,3 +129,14 @@ export function contextForFiles(
 export function displayPath(rootPath: string, relativePath: string): string {
   return toPosix(path.join(rootPath, relativePath));
 }
+
+/** True when the user pointed at one file, not a directory scan. */
+export function isDirectFileTarget(
+  context: AdapterContext,
+  file: CollectedFile,
+): boolean {
+  return (
+    context.files.length === 1 &&
+    path.resolve(context.inputPath) === file.absolutePath
+  );
+}

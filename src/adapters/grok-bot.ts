@@ -1,6 +1,7 @@
 import type { CollectedFile, MemoryAdapter } from "../adapter.js";
+import { isDirectFileTarget } from "../collect.js";
 import { parseMarkdownFile, documentFromEntries } from "../parse-helpers.js";
-import { basenamePosix, normalizeRelative } from "../paths.js";
+import { basenamePosix, isGenericReadme, normalizeRelative } from "../paths.js";
 import { formatEntryLine } from "../render.js";
 import type { MemoryCategory, MemoryEntry } from "../schema.js";
 
@@ -32,7 +33,10 @@ export const grokBotAdapter: MemoryAdapter = {
   filePatterns: FILE_PATTERNS,
 
   detect(context) {
-    const files = context.files.filter(isGrokCandidate);
+    const files = context.files.filter(
+      (file) =>
+        isGrokCandidate(file) || isDirectReadmeTarget(context, file),
+    );
     const matched = files.filter((file) => looksLikeGrokMemory(file.content));
     if (matched.length === 0) return undefined;
     return {
@@ -49,7 +53,15 @@ export const grokBotAdapter: MemoryAdapter = {
       (file) => isGrokCandidate(file) && looksLikeGrokMemory(file.content),
     );
     const fallback = context.files.filter(isGrokCandidate);
-    const chosen = files.length > 0 ? files : fallback;
+    const directReadme = context.files.filter((file) =>
+      isDirectReadmeTarget(context, file),
+    );
+    const chosen =
+      files.length > 0
+        ? files
+        : fallback.length > 0
+          ? fallback
+          : directReadme;
     if (chosen.length === 0) {
       throw new Error("No Grok Bot / BOS memory files found.");
     }
@@ -121,6 +133,7 @@ export const grokBotAdapter: MemoryAdapter = {
 function isGrokCandidate(file: CollectedFile): boolean {
   const relative = normalizeRelative(file.relativePath).toLowerCase();
   const base = basenamePosix(relative);
+  if (isGenericReadme(relative)) return false;
   if (
     base === "memory.md" ||
     base === "durable-memory.md" ||
@@ -132,6 +145,13 @@ function isGrokCandidate(file: CollectedFile): boolean {
     return relative.endsWith(".md");
   }
   return looksLikeGrokMemory(file.content);
+}
+
+function isDirectReadmeTarget(
+  context: Parameters<MemoryAdapter["detect"]>[0],
+  file: CollectedFile,
+): boolean {
+  return isGenericReadme(file.relativePath) && isDirectFileTarget(context, file);
 }
 
 function looksLikeGrokMemory(content: string): boolean {
