@@ -36,6 +36,19 @@ describe("markdown adapter", () => {
     assert.equal(match, undefined);
   });
 
+  it("detects a directly targeted README.md without treating directory scans as markdown memory", () => {
+    const readme = file("README.md", "# Project\n\n- Just a readme.\n");
+    const scanned = markdownAdapter.detect(context([readme]));
+    assert.equal(scanned, undefined);
+    const targeted = markdownAdapter.detect({
+      inputPath: readme.absolutePath,
+      rootPath: "/virtual",
+      files: [readme],
+    });
+    assert.ok(targeted);
+    assert.deepEqual(targeted?.files, ["README.md"]);
+  });
+
   it("parses headings, dates, and entities", () => {
     const document = markdownAdapter.parse(context([file("MEMORY.md", memory)]));
     assert.equal(

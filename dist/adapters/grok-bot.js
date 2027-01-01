@@ -1,4 +1,4 @@
-import path from "node:path";
+import { isDirectFileTarget } from "../collect.js";
 import { parseMarkdownFile, documentFromEntries } from "../parse-helpers.js";
 import { basenamePosix, isGenericReadme, normalizeRelative } from "../paths.js";
 import { formatEntryLine } from "../render.js";
@@ -26,7 +26,7 @@ export const grokBotAdapter = {
     description: "Grok Bot and BOS durable memory with user_profile, behavior, world, workstream, learned dates, and entity headers.",
     filePatterns: FILE_PATTERNS,
     detect(context) {
-        const files = context.files.filter(isGrokCandidate);
+        const files = context.files.filter((file) => isGrokCandidate(file) || isDirectReadmeTarget(context, file));
         const matched = files.filter((file) => looksLikeGrokMemory(file.content));
         if (matched.length === 0)
             return undefined;
@@ -40,7 +40,7 @@ export const grokBotAdapter = {
     parse(context) {
         const files = context.files.filter((file) => isGrokCandidate(file) && looksLikeGrokMemory(file.content));
         const fallback = context.files.filter(isGrokCandidate);
-        const directReadme = context.files.filter((file) => isGenericReadme(file.relativePath) && isDirectFileTarget(context, file));
+        const directReadme = context.files.filter((file) => isDirectReadmeTarget(context, file));
         const chosen = files.length > 0
             ? files
             : fallback.length > 0
@@ -122,9 +122,8 @@ function isGrokCandidate(file) {
     }
     return looksLikeGrokMemory(file.content);
 }
-function isDirectFileTarget(context, file) {
-    return (context.files.length === 1 &&
-        path.resolve(context.inputPath) === file.absolutePath);
+function isDirectReadmeTarget(context, file) {
+    return isGenericReadme(file.relativePath) && isDirectFileTarget(context, file);
 }
 function looksLikeGrokMemory(content) {
     const hasGrokSection = /^##\s+(user_profile|workstream)\b/im.test(content);

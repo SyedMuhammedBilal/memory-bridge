@@ -114,4 +114,9 @@ export function contextForFiles(inputPath, files) {
 export function displayPath(rootPath, relativePath) {
     return toPosix(path.join(rootPath, relativePath));
 }
+/** True when the user pointed at one file, not a directory scan. */
+export function isDirectFileTarget(context, file) {
+    return (context.files.length === 1 &&
+        path.resolve(context.inputPath) === file.absolutePath);
+}
 //# sourceMappingURL=collect.js.map

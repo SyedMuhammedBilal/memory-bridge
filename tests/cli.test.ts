@@ -285,6 +285,45 @@ describe("CLI subprocess", () => {
     );
   });
 
+  it("auto-detects a directly targeted README.md and still ignores it in directory scans", async () => {
+    const lintReadme = await runCli(["lint", "README.md"]);
+    assert.equal(lintReadme.code, 0, lintReadme.stderr);
+    assert.match(lintReadme.stdout, /Files: README.md/);
+
+    const inspectReadme = await runCli(["inspect", "README.md"]);
+    assert.equal(inspectReadme.code, 0, inspectReadme.stderr);
+    assert.match(inspectReadme.stdout, /Files: README.md/);
+
+    const convertReadme = await runCli([
+      "convert",
+      "--input",
+      "README.md",
+      "--to",
+      "markdown",
+      "--dry-run",
+    ]);
+    assert.equal(convertReadme.code, 0, convertReadme.stderr);
+
+    const lintRoot = await runCli(["lint", ".", "--json"]);
+    assert.equal(lintRoot.code, 0, lintRoot.stderr);
+    const parsed = JSON.parse(lintRoot.stdout) as {
+      files: string[];
+      findings: Array<{ code: string; source?: { path?: string } }>;
+    };
+    assert.equal(
+      parsed.files.some((file) => file.toLowerCase().endsWith("readme.md")),
+      false,
+    );
+    assert.equal(
+      parsed.findings.some(
+        (finding) =>
+          finding.code === "stale" &&
+          (finding.source?.path ?? "").toLowerCase().endsWith("readme.md"),
+      ),
+      false,
+    );
+  });
+
   it("lints a fixture with duplicates and stale facts", async () => {
     const dir = await tempDir();
     await writeTree(dir, {

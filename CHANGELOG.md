@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `lint` stale-path and missing-script checks now understand monorepos: scripts and files are resolved against workspace `package.json` roots from `workspaces` / `pnpm-workspace.yaml` (or a bounded `packages/*` `apps/*` `libs/*` scan), and against the directory that contains the rule file.
 - `lint` no longer treats GitHub `owner/repo` slugs, conventional branch prefixes, bare file extensions, scheme-less URLs, or trailing punctuation as missing repo paths.
 - `lint` skips stale-path warnings when the surrounding clause says the path should not be added or was removed, while still flagging active instructions that point at missing files.
-- Generic `README.md` files, including root `README.md` and `**/memory/README.md`, are no longer classified as Markdown, Claude Code, or Grok Bot memory unless the file is targeted directly.
+- Generic `README.md` files, including root `README.md` and `**/memory/README.md`, are no longer classified as Markdown, Claude Code, or Grok Bot memory during directory scans. Directly targeting `README.md` still auto-detects and parses the file.
 
 ## [0.5.0] - 2027-01-01
 

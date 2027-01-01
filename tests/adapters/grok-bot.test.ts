@@ -61,11 +61,15 @@ describe("grok-bot adapter", () => {
     );
 
     const readmeOnly = file("README.md", readme);
-    const targeted = grokBotAdapter.parse({
+    const targetedContext = {
       inputPath: readmeOnly.absolutePath,
       rootPath: "/virtual",
       files: [readmeOnly],
-    });
+    };
+    const targetedMatch = grokBotAdapter.detect(targetedContext);
+    assert.ok(targetedMatch);
+    assert.deepEqual(targetedMatch?.files, ["README.md"]);
+    const targeted = grokBotAdapter.parse(targetedContext);
     assert.ok(targeted.entries.length > 0);
     assert.equal(targeted.entries[0]?.source?.path, "README.md");
   });
